@@ -18,7 +18,7 @@ jobs:
           command_timeout: 30m
           script: |
             set -e
-            cd ../project
+            cd /project/Space-hackathon
             git pull origin main
             docker compose up -d --build
             docker image prune -f
