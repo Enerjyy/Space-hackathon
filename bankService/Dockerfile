@@ -22,5 +22,5 @@ RUN groupadd --system app && useradd --system --gid app app
 COPY --from=build /app/build/libs/*.jar app.jar
 USER app
 
-EXPOSE 8080
+EXPOSE 8090
 ENTRYPOINT ["java", "-jar", "app.jar"]
