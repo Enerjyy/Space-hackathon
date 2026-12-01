@@ -1,0 +1,18 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: notification-service
+
+notification:
+  telegram:
+    enabled: true
+    bot-token: ""        # вставьте токен, полученный у @BotFather
+    chat-id: ""          # вставьте ваш chat_id (узнать: @userinfobot)
+    api-url: https://api.telegram.org
+  sms:
+    enabled: false        # заглушка: пишет текст в лог с пометкой [SMS-STUB]
+  stub:
+    scheduled-enabled: false   # demo-триггер: тестовое уведомление раз в interval-ms
+    interval-ms: 30000
