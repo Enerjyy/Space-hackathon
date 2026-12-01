@@ -8,8 +8,8 @@ spring:
 notification:
   telegram:
     enabled: true
-    bot-token: "***TELEGRAM_TOKEN_REMOVED***"        # вставьте токен, полученный у @BotFather
-    chat-id: "***CHAT_ID_REMOVED***"          # вставьте ваш chat_id (узнать: @userinfobot)
+    bot-token: "${TELEGRAM_BOT_TOKEN:}"   # задаётся переменной окружения или аргументом --notification.telegram.bot-token=...
+    chat-id: "${TELEGRAM_CHAT_ID:}"        # задаётся переменной окружения или аргументом --notification.telegram.chat-id=...
     api-url: https://api.telegram.org
     connect-timeout-ms: 5000     # чтобы запрос не вис вечно при проблемах с сетью
     response-timeout-ms: 10000

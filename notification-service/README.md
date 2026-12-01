@@ -15,23 +15,21 @@
 3. Узнайте свой **chat_id**: напишите [@userinfobot](https://t.me/userinfobot) — он ответит вашим `Id`.
 4. **Обязательно отправьте боту любое сообщение** (нажмите Start) — бот не может писать вам первым.
 
-### 2. Вставьте токен и chat_id
+### 2. Задайте токен и chat_id
 
-В `src/main/resources/application.yml`:
+Токен в репозитории **не хранится** — передавайте его переменными окружения или аргументами запуска:
 
-```yaml
-notification:
-  telegram:
-    enabled: true
-    bot-token: "1234567890:AAE..."   # токен от @BotFather
-    chat-id: "12345678"               # ваш chat_id от @userinfobot
-  sms:
-    enabled: false                    # SMS-заглушка (пишет в лог) — можно включить для демо
-  stub:
-    scheduled-enabled: false           # demo-триггер каждые 30 сек
+```bash
+# Linux/macOS
+export TELEGRAM_BOT_TOKEN="токен от @BotFather"
+export TELEGRAM_CHAT_ID="ваш chat_id от @userinfobot"
+
+# Windows PowerShell
+$env:TELEGRAM_BOT_TOKEN = "токен от @BotFather"
+$env:TELEGRAM_CHAT_ID = "ваш chat_id"
 ```
 
-Токен и chat_id можно передать и без правки файла, аргументами запуска:
+или аргументами при запуске:
 
 ```
 --notification.telegram.bot-token=... --notification.telegram.chat-id=...
