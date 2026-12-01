@@ -1,0 +1,25 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: notification-service
+
+notification:
+  telegram:
+    enabled: true
+    bot-token: "${TELEGRAM_BOT_TOKEN:}"   # задаётся переменной окружения или аргументом --notification.telegram.bot-token=...
+    chat-id: "${TELEGRAM_CHAT_ID:}"        # задаётся переменной окружения или аргументом --notification.telegram.chat-id=...
+    api-url: https://api.telegram.org
+    connect-timeout-ms: 5000     # чтобы запрос не вис вечно при проблемах с сетью
+    response-timeout-ms: 10000
+    bot-username: "hakaton1bot"      # username бота без @ (для ссылки онбординга t.me/<бот>?start=...)
+    polling-enabled: true        # ловить /start по глубоким ссылкам (getUpdates)
+    polling-interval-ms: 3000
+  sms:
+    enabled: false        # заглушка: пишет текст в лог с пометкой [SMS-STUB]
+  cors:
+    allowed-origins: "*"   # для демо: любой origin; для продакшена перечислите конкретные (https://ваш-домен)
+  stub:
+    scheduled-enabled: false   # demo-триггер: тестовое уведомление раз в interval-ms
+    interval-ms: 30000
