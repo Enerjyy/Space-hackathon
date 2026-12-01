@@ -1,5 +1,6 @@
 package hackathon.notification.channel;
 
+import hackathon.notification.config.NotificationProperties;
 import hackathon.notification.dto.NotificationRequest;
 import hackathon.notification.dto.SendResult;
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SmsChannelTest {
 
-    private final SmsChannel channel = new SmsChannel();
+    private final SmsChannel channel = new SmsChannel(new NotificationProperties());
 
     @Test
     void nameIsSmsStub() {

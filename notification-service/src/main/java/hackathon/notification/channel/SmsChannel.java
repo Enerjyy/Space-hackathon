@@ -1,5 +1,6 @@
 package hackathon.notification.channel;
 
+import hackathon.notification.config.NotificationProperties;
 import hackathon.notification.dto.NotificationRequest;
 import hackathon.notification.dto.SendResult;
 import org.slf4j.Logger;
@@ -16,9 +17,20 @@ public class SmsChannel implements NotificationChannel {
 
     private static final Logger log = LoggerFactory.getLogger(SmsChannel.class);
 
+    private final NotificationProperties properties;
+
+    public SmsChannel(NotificationProperties properties) {
+        this.properties = properties;
+    }
+
     @Override
     public String name() {
         return "sms-stub";
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return properties.getSms().isEnabled();
     }
 
     @Override

@@ -39,6 +39,11 @@ public class TelegramChannel implements NotificationChannel {
     }
 
     @Override
+    public boolean isEnabled() {
+        return properties.getTelegram().isEnabled();
+    }
+
+    @Override
     public SendResult send(String text, NotificationRequest request) {
         String botToken = properties.getTelegram().getBotToken();
         if (botToken == null || botToken.isBlank()) {
