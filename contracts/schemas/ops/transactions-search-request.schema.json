@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "transactions.search — запрос",
+  "type": "object",
+  "required": ["accountId", "dateFrom", "dateTo", "page", "size"],
+  "properties": {
+    "accountId": { "type": "string", "minLength": 1 },
+    "dateFrom": { "type": "string", "format": "date-time" },
+    "dateTo": { "type": "string", "format": "date-time" },
+    "query": { "type": "string", "minLength": 1 },
+    "counterpartyUnp": { "type": "string", "pattern": "^[0-9]{9}$" },
+    "category": { "type": "string", "minLength": 1 },
+    "page": { "type": "integer", "minimum": 0 },
+    "size": { "type": "integer", "minimum": 1, "maximum": 100 }
+  },
+  "additionalProperties": false
+}

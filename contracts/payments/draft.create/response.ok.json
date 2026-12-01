@@ -1,0 +1,18 @@
+{
+  "status": "OK",
+  "payload": {
+    "draftId": "d0000001-0000-4000-8000-000000000001",
+    "accountId": "BY75SYNT00000000000000000001",
+    "amountMinor": 120000,
+    "currency": "BYN",
+    "recipientUnp": "193000003",
+    "recipientName": "ООО «Поставщик-Синт»",
+    "purpose": "Оплата по счёту SYN-2026-114 от 21.11.2026",
+    "status": "DRAFT",
+    "createdAt": "2026-11-21T11:30:00Z",
+    "expiresAt": "2026-11-22T11:30:00Z",
+    "idempotencyKey": "a1b2c3d4-0000-4000-8000-000000000001"
+  },
+  "requestId": "req-draft-0001",
+  "ts": "2026-11-21T11:30:00Z"
+}

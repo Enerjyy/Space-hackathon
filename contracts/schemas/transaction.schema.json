@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TransactionDto и payload поиска транзакций (§4.2)",
+  "$defs": {
+    "transaction": {
+      "type": "object",
+      "required": [
+        "txnId", "ts", "amountMinor", "currency", "direction",
+        "counterpartyName", "counterpartyUnp", "category", "accountId", "status"
+      ],
+      "properties": {
+        "txnId": { "type": "string", "minLength": 1 },
+        "ts": { "type": "string", "format": "date-time" },
+        "amountMinor": { "type": "integer", "minimum": 0, "description": "Сумма в минорных единицах (копейках), всегда >= 0; направление задаёт direction." },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "direction": { "enum": ["IN", "OUT"] },
+        "counterpartyName": { "type": "string", "minLength": 1 },
+        "counterpartyUnp": { "type": "string", "pattern": "^[0-9]{9}$", "description": "Синтетический УНП (9 цифр)." },
+        "category": { "type": "string", "minLength": 1 },
+        "accountId": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["BOOKED", "PENDING"] }
+      },
+      "additionalProperties": false
+    },
+    "searchPayload": {
+      "type": "object",
+      "required": ["items", "page", "size", "totalElements", "totalPages"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/transaction" }
+        },
+        "page": { "type": "integer", "minimum": 0 },
+        "size": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "totalElements": { "type": "integer", "minimum": 0 },
+        "totalPages": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "emptyPayload": {
+      "type": "object",
+      "required": ["items"],
+      "properties": {
+        "items": { "type": "array", "maxItems": 0 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

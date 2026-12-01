@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "payments/draft.cancel — запрос",
+  "type": "object",
+  "required": ["draftId"],
+  "properties": {
+    "draftId": { "type": "string", "minLength": 1 },
+    "reason": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": false
+}

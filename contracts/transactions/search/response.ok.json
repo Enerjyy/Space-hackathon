@@ -1,0 +1,49 @@
+{
+  "status": "OK",
+  "payload": {
+    "items": [
+      {
+        "txnId": "txn-000001",
+        "ts": "2026-11-18T09:12:00Z",
+        "amountMinor": 1250000,
+        "currency": "BYN",
+        "direction": "IN",
+        "counterpartyName": "ООО «Синтетика Плюс»",
+        "counterpartyUnp": "191000001",
+        "category": "Поступление от покупателя",
+        "accountId": "BY75SYNT00000000000000000001",
+        "status": "BOOKED"
+      },
+      {
+        "txnId": "txn-000002",
+        "ts": "2026-11-19T14:30:00Z",
+        "amountMinor": 45000,
+        "currency": "BYN",
+        "direction": "OUT",
+        "counterpartyName": "ИП «Кофе и Точка»",
+        "counterpartyUnp": "192000002",
+        "category": "Аренда",
+        "accountId": "BY75SYNT00000000000000000001",
+        "status": "BOOKED"
+      },
+      {
+        "txnId": "txn-000003",
+        "ts": "2026-11-21T11:05:00Z",
+        "amountMinor": 120000,
+        "currency": "BYN",
+        "direction": "OUT",
+        "counterpartyName": "ООО «Поставщик-Синт»",
+        "counterpartyUnp": "193000003",
+        "category": "Закупка товара",
+        "accountId": "BY75SYNT00000000000000000001",
+        "status": "BOOKED"
+      }
+    ],
+    "page": 0,
+    "size": 20,
+    "totalElements": 3,
+    "totalPages": 1
+  },
+  "requestId": "req-search-0001",
+  "ts": "2026-11-21T11:10:00Z"
+}

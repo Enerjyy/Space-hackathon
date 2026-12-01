@@ -1,0 +1,49 @@
+{
+  "status": "OK",
+  "payload": {
+    "accountId": "BY75SYNT00000000000000000001",
+    "currency": "BYN",
+    "periods": [
+      {
+        "periodFrom": "2026-11-23",
+        "periodTo": "2026-11-29",
+        "inflowMinor": 980000,
+        "outflowMinor": 410000,
+        "netMinor": 570000,
+        "projectedEndBalanceMinor": 8450000
+      },
+      {
+        "periodFrom": "2026-11-30",
+        "periodTo": "2026-12-06",
+        "inflowMinor": 980000,
+        "outflowMinor": 520000,
+        "netMinor": 460000,
+        "projectedEndBalanceMinor": 8910000
+      },
+      {
+        "periodFrom": "2026-12-07",
+        "periodTo": "2026-12-13",
+        "inflowMinor": 980000,
+        "outflowMinor": 470000,
+        "netMinor": 510000,
+        "projectedEndBalanceMinor": 9420000
+      },
+      {
+        "periodFrom": "2026-12-14",
+        "periodTo": "2026-12-20",
+        "inflowMinor": 980000,
+        "outflowMinor": 440000,
+        "netMinor": 540000,
+        "projectedEndBalanceMinor": 9960000
+      }
+    ],
+    "assumptions": [
+      "Поступления повторяют среднее за последние 8 недель (скользящее среднее)",
+      "Регулярные списания считаются по средней величине за последние 8 недель",
+      "Баланс на начало прогноза взят на дату asOf из данных мока"
+    ],
+    "dataGaps": []
+  },
+  "requestId": "req-forecast-0001",
+  "ts": "2026-11-21T11:40:00Z"
+}

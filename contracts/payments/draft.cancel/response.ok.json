@@ -1,0 +1,9 @@
+{
+  "status": "OK",
+  "payload": {
+    "draftId": "d0000001-0000-4000-8000-000000000001",
+    "status": "CANCELLED"
+  },
+  "requestId": "req-cancel-0001",
+  "ts": "2026-11-21T11:34:00Z"
+}

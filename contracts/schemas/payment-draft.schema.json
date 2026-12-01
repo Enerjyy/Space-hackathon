@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PaymentDraftDto и результаты операций с платежами (§4.2)",
+  "$defs": {
+    "draft": {
+      "type": "object",
+      "required": [
+        "draftId", "accountId", "amountMinor", "currency",
+        "recipientUnp", "recipientName", "purpose", "status",
+        "createdAt", "expiresAt", "idempotencyKey"
+      ],
+      "properties": {
+        "draftId": { "type": "string", "minLength": 1 },
+        "accountId": { "type": "string", "minLength": 1 },
+        "amountMinor": { "type": "integer", "minimum": 1 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "recipientUnp": { "type": "string", "pattern": "^[0-9]{9}$", "description": "Синтетический УНП получателя (9 цифр)." },
+        "recipientName": { "type": "string", "minLength": 1 },
+        "purpose": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": [
+            "DRAFT", "AWAITING_CONFIRMATION", "CONFIRMED", "EXECUTING",
+            "EXECUTED", "REJECTED_BY_USER", "CANCELLED", "EXPIRED"
+          ]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "idempotencyKey": { "type": "string", "format": "uuid" }
+      },
+      "additionalProperties": false
+    },
+    "createPayload": { "$ref": "#/$defs/draft" },
+    "cancelPayload": {
+      "type": "object",
+      "required": ["draftId", "status"],
+      "properties": {
+        "draftId": { "type": "string", "minLength": 1 },
+        "status": { "const": "CANCELLED" }
+      },
+      "additionalProperties": false
+    },
+    "confirmPayload": {
+      "type": "object",
+      "required": ["paymentId", "status"],
+      "properties": {
+        "paymentId": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["EXECUTED", "REJECTED", "PENDING"] }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "status": "UPSTREAM_ERROR",
+  "error": {
+    "errorCode": "UPSTREAM_500",
+    "httpStatus": 500,
+    "message": "Симуляция сбоя внутреннего сервиса банка (mock.mode=error500)",
+    "retryable": true,
+    "traceId": "trace-forecast-err-0001"
+  },
+  "requestId": "req-forecast-0004",
+  "ts": "2026-11-21T11:40:00Z"
+}

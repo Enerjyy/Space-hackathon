@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ErrorDto (§4.2)",
+  "type": "object",
+  "required": ["errorCode", "httpStatus", "message", "retryable", "traceId"],
+  "properties": {
+    "errorCode": {
+      "enum": [
+        "UPSTREAM_500",
+        "TIMEOUT",
+        "EMPTY_RESULT",
+        "VALIDATION",
+        "AMBIGUOUS_QUERY",
+        "MISSING_CONFIRMATION",
+        "LIMIT_EXCEEDED",
+        "CONFLICT"
+      ],
+      "description": "CONFLICT добавлен в Wave 1: драфт уже подтверждён/отменён/истёк (response.conflict)."
+    },
+    "httpStatus": { "type": "integer", "minimum": 400, "maximum": 599 },
+    "message": { "type": "string", "minLength": 1 },
+    "retryable": { "type": "boolean" },
+    "traceId": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": false
+}

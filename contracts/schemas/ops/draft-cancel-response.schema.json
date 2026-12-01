@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "payments/draft.cancel — ответ (OK; UPSTREAM_ERROR валидируется envelope.schema.json)",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "payload": { "$ref": "../payment-draft.schema.json#/$defs/cancelPayload" }
+      }
+    }
+  ]
+}

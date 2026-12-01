@@ -1,0 +1,18 @@
+{
+  "status": "EMPTY",
+  "payload": {
+    "accountId": "BY75SYNT00000000000000000001",
+    "currency": "BYN",
+    "periods": [],
+    "assumptions": [],
+    "dataGaps": [
+      {
+        "field": "transactions",
+        "reason": "Нет транзакций за запрошенный период — прогноз строить не на чем",
+        "suggestion": "Расширить период анализа или выбрать другой счёт"
+      }
+    ]
+  },
+  "requestId": "req-forecast-0003",
+  "ts": "2026-11-21T11:40:00Z"
+}

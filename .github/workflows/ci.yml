@@ -1,0 +1,28 @@
+name: CI
+
+# Сборка и тесты bankService.
+# Тесты Wave 2+ идут на embedded PostgreSQL 16 (Docker не требуется).
+# (CI-линт маскирования удалён в Wave 5 Stage 0 — ADR-11: маскирование отменено,
+#  данные пользователя уходят в локальную LLM как есть, защита — периметром.)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Тесты (embedded PostgreSQL 16, Docker не нужен)
+        working-directory: bankService
+        run: ./gradlew test --no-daemon

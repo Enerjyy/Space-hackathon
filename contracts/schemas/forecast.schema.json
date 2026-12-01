@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ForecastResponse (§4.2): periods / assumptions / dataGaps",
+  "$defs": {
+    "period": {
+      "type": "object",
+      "required": ["periodFrom", "periodTo", "inflowMinor", "outflowMinor", "netMinor", "projectedEndBalanceMinor"],
+      "properties": {
+        "periodFrom": { "type": "string", "format": "date" },
+        "periodTo": { "type": "string", "format": "date" },
+        "inflowMinor": { "type": "integer", "minimum": 0 },
+        "outflowMinor": { "type": "integer", "minimum": 0 },
+        "netMinor": { "type": "integer" },
+        "projectedEndBalanceMinor": { "type": "integer" }
+      },
+      "additionalProperties": false
+    },
+    "dataGap": {
+      "type": "object",
+      "required": ["field", "reason", "suggestion"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "suggestion": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "forecastPayload": {
+      "type": "object",
+      "required": ["accountId", "currency", "periods", "assumptions", "dataGaps"],
+      "properties": {
+        "accountId": { "type": "string", "minLength": 1 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "periods": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/period" }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dataGaps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/dataGap" }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

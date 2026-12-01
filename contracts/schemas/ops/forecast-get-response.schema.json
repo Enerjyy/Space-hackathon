@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "forecast.get — ответ (OK и PARTIAL; EMPTY/UPSTREAM_ERROR валидируются envelope.schema.json)",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "payload": { "$ref": "../forecast.schema.json#/$defs/forecastPayload" }
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bankpass}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bankuser} -d ${POSTGRES_DB:-bankdb} -p 5442"]
       interval: 10s
@@ -26,10 +27,76 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5442/${POSTGRES_DB:-bankdb}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-bankuser}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-bankpass}
-      SPRING_JPA_HIBERNATE_DDL_AUTO: ${DDL_AUTO:-update}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${DDL_AUTO:-validate}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-mock}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_ENABLED: ${TELEGRAM_BOT_ENABLED:-true}
+      # HTTP-клиент мок-банка (ADR-3, Wave 5): bankService ходит к отдельному сервису.
+      MOCK_BANK_BASE_URL: http://mock-bank:8100
+      MOCK_BANK_TIMEOUT: ${MOCK_BANK_TIMEOUT:-PT5S}
+      # NLU-кэш (Wave 5): можно выключить для честного демо без кэша.
+      NLU_CACHE_ENABLED: ${NLU_CACHE_ENABLED:-true}
+      NLU_CACHE_USER_TTL: ${NLU_CACHE_USER_TTL:-PT1H}
+      # Stage 2 (fuzzy): порог trigram-сходства и top-k кандидатов.
+      NLU_CACHE_SIMILARITY_THRESHOLD: ${NLU_CACHE_SIMILARITY_THRESHOLD:-0.3}
+      NLU_CACHE_TOP_K: ${NLU_CACHE_TOP_K:-3}
+      # Stage 3 (LLM-валидатор): false -> всегда полный разбор.
+      NLU_CACHE_VALIDATOR_ENABLED: ${NLU_CACHE_VALIDATOR_ENABLED:-true}
+      # Локальная LLM (ADR-1/ADR-10): внутреннее имя сервиса, порт наружу не публикуется
+      LLM_BASE_URL: http://ollama:11434
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b-instruct}
+      # Контракты лежат в корне репо (вне контекста сборки bankService/) — монтируем RO.
+      MOCK_CONTRACTS_PATH: /app/contracts
+    volumes:
+      - ./contracts:/app/contracts:ro
     depends_on:
       postgres:
         condition: service_healthy
+      mock-bank:
+        condition: service_healthy
+    networks:
+      - backend
+
+  # Отдельный HTTP-сервис мок-банка (MOCK_BANK_PLAN, ADR-3 Wave 5).
+  # bankService ходит сюда по сети; порт 8100 наружу только localhost (demo.sh/отладка).
+  mock-bank:
+    build:
+      context: ./bankService
+      dockerfile: mockBank/Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: "8100"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5442/mockbank
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-bankuser}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-bankpass}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${DDL_AUTO:-validate}
+      MOCKBANK_MODE: ${MOCKBANK_MODE:-happy}
+      MOCKBANK_FLAKY_FAILURES: ${MOCKBANK_FLAKY_FAILURES:-1}
+      MOCKBANK_CONTRACTS_PATH: /app/contracts
+    volumes:
+      - ./contracts:/app/contracts:ro
+    ports:
+      - "127.0.0.1:8100:8100"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8100' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  # Локальная модель (Wave 3, ADR-1): данные не покидают контур.
+  # Порт 11434 наружу НЕ публикуется; для отладки раскомментируйте ports.
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    # ports:
+    #   - "11434:11434"   # только для ручной отладки (curl), в демо не нужен
     networks:
       - backend
 
@@ -46,6 +113,7 @@ services:
 
 volumes:
   pgdata:
+  ollama:
 
 networks:
   backend:

@@ -1,0 +1,12 @@
+{
+  "status": "UPSTREAM_ERROR",
+  "error": {
+    "errorCode": "CONFLICT",
+    "httpStatus": 409,
+    "message": "Драфт уже подтверждён ранее (повторное подтверждение недопустимо)",
+    "retryable": false,
+    "traceId": "trace-confirm-conflict-0001"
+  },
+  "requestId": "req-confirm-0003",
+  "ts": "2026-11-21T11:33:00Z"
+}

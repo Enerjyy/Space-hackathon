@@ -1,0 +1,54 @@
+{
+  "status": "PARTIAL",
+  "payload": {
+    "accountId": "BY75SYNT00000000000000000001",
+    "currency": "BYN",
+    "periods": [
+      {
+        "periodFrom": "2026-11-23",
+        "periodTo": "2026-11-29",
+        "inflowMinor": 980000,
+        "outflowMinor": 410000,
+        "netMinor": 570000,
+        "projectedEndBalanceMinor": 8450000
+      },
+      {
+        "periodFrom": "2026-11-30",
+        "periodTo": "2026-12-06",
+        "inflowMinor": 760000,
+        "outflowMinor": 520000,
+        "netMinor": 240000,
+        "projectedEndBalanceMinor": 8690000
+      },
+      {
+        "periodFrom": "2026-12-07",
+        "periodTo": "2026-12-13",
+        "inflowMinor": 760000,
+        "outflowMinor": 470000,
+        "netMinor": 290000,
+        "projectedEndBalanceMinor": 8980000
+      },
+      {
+        "periodFrom": "2026-12-14",
+        "periodTo": "2026-12-20",
+        "inflowMinor": 760000,
+        "outflowMinor": 440000,
+        "netMinor": 320000,
+        "projectedEndBalanceMinor": 9300000
+      }
+    ],
+    "assumptions": [
+      "Поступления повторяют среднее за последние 8 недель, уменьшенное из-за пробела в данных",
+      "Регулярные списания считаются по средней величине за последние 8 недель"
+    ],
+    "dataGaps": [
+      {
+        "field": "inflow периодов с 2026-11-30",
+        "reason": "Отсутствуют транзакции за 2026-11-03..2026-11-05 (3 дня) — покрытие истории неполное",
+        "suggestion": "Расширить период поиска или принять допущение: среднее посчитано по доступным дням"
+      }
+    ]
+  },
+  "requestId": "req-forecast-0002",
+  "ts": "2026-11-21T11:40:00Z"
+}

@@ -1,0 +1,9 @@
+{
+  "status": "OK",
+  "payload": {
+    "paymentId": "PAY-2026-000123",
+    "status": "EXECUTED"
+  },
+  "requestId": "req-confirm-0001",
+  "ts": "2026-11-21T11:32:00Z"
+}

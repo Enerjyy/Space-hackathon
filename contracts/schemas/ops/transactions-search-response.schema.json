@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "transactions.search — ответ (OK; EMPTY/UPSTREAM_ERROR валидируются envelope.schema.json)",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "payload": { "$ref": "../transaction.schema.json#/$defs/searchPayload" }
+      }
+    }
+  ]
+}
