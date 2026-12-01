@@ -17,6 +17,10 @@
         #result { margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 13px; display: none; }
         #result.ok { display: block; background: #ecfdf5; border: 1px solid #a7f3d0; }
         #result.err { display: block; background: #fef2f2; border: 1px solid #fecaca; }
+        #linkResult { margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 13px; display: none; word-break: break-all; }
+        #linkResult.ok { display: block; background: #ecfdf5; border: 1px solid #a7f3d0; }
+        #linkResult.err { display: block; background: #fef2f2; border: 1px solid #fecaca; }
+        #linkResult a { color: #1d4ed8; }
         pre { white-space: pre-wrap; word-break: break-all; margin-top: 6px; font-size: 12px; }
         .sent { color: #047857; font-weight: 600; }
     </style>
@@ -38,6 +42,16 @@
     <button onclick="sendCustom()">📨 Отправить свой текст</button>
 
     <div id="result"></div>
+</div>
+
+<div class="card">
+    <h1>🔗 Онбординг пользователя (глубокая ссылка)</h1>
+    <div class="sub">Введите userId — сервис выдаст ссылку вида t.me/&lt;бот&gt;?start=&lt;userId&gt;. Пользователь кликает, и все его уведомления (clientId = userId) приходят в личный чат.</div>
+
+    <label for="userId">userId пользователя</label>
+    <input id="userId" placeholder="2000000030">
+    <button onclick="buildLink()">🔗 Получить ссылку привязки</button>
+    <div id="linkResult"></div>
 </div>
 
 <script>
@@ -83,6 +97,32 @@
     function sendCustom() {
         const text = document.getElementById("customText").value.trim() || "🔔 Тестовое уведомление";
         post({ eventType: "CUSTOM", payload: { text } });
+    }
+
+    async function buildLink() {
+        const box = document.getElementById("linkResult");
+        box.className = "";
+        const userId = document.getElementById("userId").value.trim();
+        if (!userId) {
+            box.className = "err";
+            box.innerHTML = "Введите userId";
+            return;
+        }
+        try {
+            const resp = await fetch("/api/v1/telegram/link?userId=" + encodeURIComponent(userId));
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.message || "HTTP " + resp.status);
+            box.className = "ok";
+            const a = document.createElement("a");
+            a.href = data.link;
+            a.textContent = data.link;
+            a.target = "_blank";
+            box.innerHTML = '<div class="sent">Ссылка для пользователя:</div>';
+            box.appendChild(a);
+        } catch (e) {
+            box.className = "err";
+            box.innerHTML = "Ошибка: <pre>" + escapeHtml(e.message) + "</pre>";
+        }
     }
 
     function escapeHtml(s) {

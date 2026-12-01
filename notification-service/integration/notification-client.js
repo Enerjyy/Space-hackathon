@@ -90,3 +90,25 @@ export function notifySignRequired(
 export function notifyCustom(text, rest = {}) {
   return sendNotification({ eventType: "CUSTOM", payload: { text }, ...rest });
 }
+
+/**
+ * Ссылка онбординга «Включить уведомления в Telegram» для пользователя PWA.
+ *
+ * Покажите кнопку с этой ссылкой; после клика Telegram откроет чат с ботом,
+ * сервис запомнит связку userId → chat_id и будет слать уведомления
+ * этому пользователю автоматически (в sendNotification передавайте clientId=userId).
+ *
+ * @param {number|string} userId идентификатор пользователя в вашем приложении
+ * @returns {Promise<string>} ссылка вида https://t.me/<бот>?start=<userId>
+ * @throws {Error} если бот не настроен (notification.telegram.bot-username)
+ */
+export async function getTelegramOnboardingLink(userId, baseUrl = NOTIFICATION_SERVICE_URL) {
+  const resp = await fetch(
+    `${baseUrl}/api/v1/telegram/link?userId=${encodeURIComponent(userId)}`,
+  );
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    throw new Error(data.message || `Сервис уведомлений вернул HTTP ${resp.status}`);
+  }
+  return data.link;
+}

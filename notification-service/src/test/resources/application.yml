@@ -1,0 +1,11 @@
+# Тестовый конфиг: изолирует тесты от реального Telegram и внешних вызовов.
+notification:
+  telegram:
+    enabled: true
+    bot-token: ""
+    chat-id: ""
+    polling-enabled: false
+  sms:
+    enabled: false
+  stub:
+    scheduled-enabled: false

@@ -38,6 +38,27 @@ await notifyCustom("Платёж отправлен!");
 
 Ответ (HTTP 202): `{ "text": "...", "results": [{ "channel": "telegram", "success": true, "error": null }, ...] }` — можно показать пользователю, доставлено ли.
 
+## Онбординг пользователей (глубокая ссылка)
+
+Чтобы уведомления приходили **в личный чат каждого пользователя**, без ручного сбора chat_id:
+
+```js
+import { getTelegramOnboardingLink, sendNotification } from "./notification-client.js";
+
+// 1. Где-то в настройках/профиле PWA — кнопка «Включить уведомления в Telegram»:
+const link = await getTelegramOnboardingLink(userId);
+// → https://t.me/<ваш_бот>?start=<userId>
+
+// 2. Пользователь кликает, открывается чат с ботом → сервис автоматически
+//    связывает userId с chat_id и присылает пользователю «✅ Аккаунт привязан».
+
+// 3. Дальше просто передавайте clientId — сообщение уйдёт в личный чат пользователя:
+await sendNotification({ eventType: "DOC_STATUS_CHANGED", clientId: userId, payload: { /* ... */ } });
+```
+
+Условие: в `application.yml` задан `notification.telegram.bot-username` (username бота без @).
+Связки хранятся в памяти сервиса — после его перезапуска пользователь должен перейти по ссылке ещё раз.
+
 Если ваш стек не JS — то же самое обычным HTTP-запросом (curl-эквивалент):
 
 ```bash

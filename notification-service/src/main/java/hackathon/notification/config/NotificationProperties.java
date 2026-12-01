@@ -43,6 +43,12 @@ public class NotificationProperties {
         private long connectTimeoutMs = 5000;
         /** Таймаут чтения ответа, мс. */
         private long responseTimeoutMs = 10000;
+        /** Username бота (без @) — для построения ссылки онбординга t.me/<бот>?start=<userId>. */
+        private String botUsername = "";
+        /** Опрашивать ли getUpdates для ловли /start (глубокие ссылки). */
+        private boolean pollingEnabled = true;
+        /** Интервал опроса getUpdates, мс. */
+        private long pollingIntervalMs = 3000;
 
         public boolean isEnabled() {
             return enabled;
@@ -90,6 +96,30 @@ public class NotificationProperties {
 
         public void setResponseTimeoutMs(long responseTimeoutMs) {
             this.responseTimeoutMs = responseTimeoutMs;
+        }
+
+        public String getBotUsername() {
+            return botUsername;
+        }
+
+        public void setBotUsername(String botUsername) {
+            this.botUsername = botUsername;
+        }
+
+        public boolean isPollingEnabled() {
+            return pollingEnabled;
+        }
+
+        public void setPollingEnabled(boolean pollingEnabled) {
+            this.pollingEnabled = pollingEnabled;
+        }
+
+        public long getPollingIntervalMs() {
+            return pollingIntervalMs;
+        }
+
+        public void setPollingIntervalMs(long pollingIntervalMs) {
+            this.pollingIntervalMs = pollingIntervalMs;
         }
     }
 

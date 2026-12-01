@@ -13,6 +13,9 @@ notification:
     api-url: https://api.telegram.org
     connect-timeout-ms: 5000     # чтобы запрос не вис вечно при проблемах с сетью
     response-timeout-ms: 10000
+    bot-username: "hakaton1bot"      # username бота без @ (для ссылки онбординга t.me/<бот>?start=...)
+    polling-enabled: true        # ловить /start по глубоким ссылкам (getUpdates)
+    polling-interval-ms: 3000
   sms:
     enabled: false        # заглушка: пишет текст в лог с пометкой [SMS-STUB]
   cors:
