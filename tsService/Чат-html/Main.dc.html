@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Чат с ИИ-ассистентом</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,sans-serif}
+button,input{font-family:inherit}
+input::placeholder{color:#9FB3C4;opacity:1}
+.kb{display:grid;gap:4px;width:100%}
+.k{display:flex;align-items:center;justify-content:center;height:44px;padding:0 12px;border:0;border-radius:10px;background:#243447;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.bub{box-sizing:border-box;padding:12px 16px;background:#17212B;border:1px solid #2B3B4B;border-radius:4px 18px 18px 18px;font-size:15px;line-height:1.45;color:#E9F1F7}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#0E1621;color:#E9F1F7">
+
+<div style="display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(135deg,#0A3560 0%,#0B4B5C 55%,#0E5A3A 100%);color:#fff">
+<div style="width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center">
+<svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M24 9.5A11 11 0 1 0 25.5 18" stroke="#17803F" stroke-width="3.4" stroke-linecap="round"></path><path d="M10.5 14.5l4.2 4 9-8" stroke="#0B6FBF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</div>
+<div style="flex:1">
+<div style="font-size:17px;font-weight:700">Ассистент банка</div>
+<div style="font-size:13px;font-weight:500">ИИ · отвечает сразу</div>
+</div>
+</div>
+<div style="height:4px;background:linear-gradient(90deg,#F2E83A 0%,#3FB37F 50%,#1590E6 100%)"></div>
+
+<div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:20px 16px;overflow:hidden">
+
+<div style="align-self:flex-start;width:290px;display:flex;flex-direction:column;gap:4px">
+<div class="bub">Здравствуйте! Я ИИ-ассистент банка. Помогу с переводами, картами и платежами. Что нужно сделать?</div>
+<div class="kb" style="grid-template-columns:1fr 1fr">
+
+
+
+
+</div>
+</div>
+
+<div style="align-self:flex-end;max-width:260px;box-sizing:border-box;padding:12px 16px;background:#0B6FBF;color:#fff;border-radius:18px 18px 4px 18px;font-size:15px;line-height:1.45">
+Сколько я потратил в ноябре?
+</div>
+
+<div style="align-self:flex-start;width:300px;display:flex;flex-direction:column;gap:4px">
+<div class="bub" style="padding:0;overflow:hidden">
+<div style="height:4px;background:linear-gradient(90deg,#F2E83A,#3FB37F,#1590E6)"></div>
+<div style="padding:14px 16px 16px">
+<div style="font-size:13px;font-weight:500;color:#9FB3C4">Расходы за ноябрь</div>
+<div style="font-size:28px;font-weight:700;margin-top:2px">[сумма] ₽</div>
+</div>
+</div>
+<div class="kb">
+<button class="k">Показать по категориям</button>
+</div>
+<div class="kb" style="grid-template-columns:1fr 1fr">
+<button class="k">Скачать выписку</button>
+<button class="k">Задать вопрос</button>
+</div>
+</div>
+
+</div>
+
+<div style="display:flex;align-items:center;gap:10px;padding:12px 16px 24px;background:#131C27;border-top:1px solid #2B3B4B">
+<label for="msg" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Сообщение ассистенту</label>
+<div style="flex:1;display:flex;align-items:center;height:48px;box-sizing:border-box;padding:0 6px 0 18px;background:#17212B;border:1.5px solid #4A6075;border-radius:24px">
+<input id="msg" type="text" placeholder="Напишите сообщение…" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;color:#E9F1F7">
+<button aria-label="Отправить" style="width:38px;height:38px;border:0;border-radius:50%;background:#0B6FBF;display:flex;align-items:center;justify-content:center;cursor:pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+</button>
+</div>
+<button aria-label="Голосовой ввод" style="width:48px;height:48px;border:0;border-radius:50%;background:#17803F;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+</button>
+</div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
