@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NotificationDispatcherTest {
@@ -74,5 +75,40 @@ class NotificationDispatcherTest {
 
         assertTrue(report.results().isEmpty());
         assertEquals("проверка диспетчера", report.text());
+    }
+
+    @Test
+    void notifySurvivesChannelThrowingRuntimeExceptionAndOtherChannelsStillReceive() {
+        NotificationChannel throwing = new NotificationChannel() {
+            @Override
+            public String name() {
+                return "throwing";
+            }
+
+            @Override
+            public boolean isEnabled() {
+                return true;
+            }
+
+            @Override
+            public SendResult send(String text, NotificationRequest request) {
+                throw new IllegalStateException("провайдер неожиданно упал");
+            }
+        };
+        FakeChannel healthy = new FakeChannel(true);
+        NotificationDispatcher dispatcher = new NotificationDispatcher(
+                new MessageTemplateService(), List.of(throwing, healthy));
+
+        NotificationReport report = dispatcher.notify(customRequest());
+
+        // Упавший канал отражён в отчёте как неудача, а не уронил весь запрос...
+        assertEquals(2, report.results().size());
+        SendResult throwingResult = report.results().get(0);
+        assertEquals("throwing", throwingResult.channel());
+        assertFalse(throwingResult.success());
+        assertTrue(throwingResult.error() != null && throwingResult.error().startsWith("unexpected"),
+                "error=" + throwingResult.error());
+        // ...и уведомление не потеряно для остальных каналов.
+        assertEquals(1, healthy.sendCount);
     }
 }

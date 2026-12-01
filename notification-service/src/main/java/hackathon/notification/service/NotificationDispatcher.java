@@ -36,10 +36,24 @@ public class NotificationDispatcher {
             if (!channel.isEnabled()) {
                 continue;
             }
-            results.add(channel.send(text, request));
+            results.add(safelySend(channel, text, request));
         }
         log.info("Уведомление (clientId={}): отправлено в {}/{} включённых каналов",
                 request.clientId(), results.size(), channels.size());
         return new NotificationReport(text, List.copyOf(results));
+    }
+
+    /**
+     * Контракт канала — «send никогда не бросает исключений», но контракт не enforced:
+     * сторонний канал (например, будущий SMS-провайдер) может его нарушить.
+     * Здесь нарушение превращается в SendResult(false, ...) — запрос и остальные каналы не страдают.
+     */
+    private SendResult safelySend(NotificationChannel channel, String text, NotificationRequest request) {
+        try {
+            return channel.send(text, request);
+        } catch (RuntimeException e) {
+            log.warn("Канал {} неожиданно упал: {}", channel.name(), e.getMessage());
+            return new SendResult(channel.name(), false, "unexpected: " + e.getMessage());
+        }
     }
 }

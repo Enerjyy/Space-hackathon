@@ -8,7 +8,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 
 /**
  * Реальная отправка сообщений через Telegram Bot API:
@@ -69,9 +68,13 @@ public class TelegramChannel implements NotificationChannel {
                     .toBodilessEntity();
             log.info("[TELEGRAM] отправлено в chat_id {}: {}", chatId, text);
             return new SendResult(name(), true, null);
-        } catch (RestClientException e) {
-            log.warn("[TELEGRAM] ошибка отправки в chat_id {}: {}", chatId, e.getMessage());
-            return new SendResult(name(), false, "telegram api error: " + e.getMessage());
+        } catch (RuntimeException e) {
+            // Ловим именно RuntimeException, а не только RestClientException:
+            // при таймауте JDK-клиент может выбросить и CancellationException —
+            // контракт канала «никогда не бросает» должен выполняться всегда.
+            String reason = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            log.warn("[TELEGRAM] ошибка отправки в chat_id {}: {}", chatId, reason);
+            return new SendResult(name(), false, "telegram api error: " + reason);
         }
     }
 }
