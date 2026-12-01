@@ -104,7 +104,8 @@ public class TelegramChatChannel implements ChatChannel {
 
     private ChatMessage toChatMessage(TelegramMessage tgMessage) {
         return new ChatMessage(
-                String.valueOf(tgMessage.chatId()),
+                tgMessage.chat() != null && tgMessage.chat().id() != null
+                        ? String.valueOf(tgMessage.chat().id()) : null,
                 tgMessage.from() != null ? String.valueOf(tgMessage.from().id()) : null,
                 tgMessage.from() != null ? tgMessage.from().firstName() : null,
                 tgMessage.text(),
@@ -156,11 +157,15 @@ public class TelegramChatChannel implements ChatChannel {
     }
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-    record TelegramMessage(TelegramUser from, long chatId, String text) {
+    record TelegramMessage(TelegramUser from, TelegramChat chat, String text) {
     }
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-    record TelegramUser(long id, String firstName, String username) {
+    record TelegramChat(Long id, String firstName, String username) {
+    }
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    record TelegramUser(Long id, String firstName, String username) {
     }
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)

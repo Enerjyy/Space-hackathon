@@ -19,13 +19,6 @@ import java.util.Map;
 @Slf4j
 public class ApiExceptionHandler {
 
-    @ExceptionHandler(ConversationController.ConversationNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleConversationNotFound(ConversationController.ConversationNotFoundException ex, HttpServletRequest request) {
-        log.warn("Conversation not found: {}", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ErrorResponse.of("CONVERSATION_NOT_FOUND", ex.getMessage()));
-    }
-
     @ExceptionHandler(ChatController.ConversationNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleChatConversationNotFound(ChatController.ConversationNotFoundException ex, HttpServletRequest request) {
         log.warn("Conversation not found: {}", ex.getMessage());

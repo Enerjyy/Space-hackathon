@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "button_press", uniqueConstraints = {
+@Table(name = "web_button_press", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"message_id", "button_id"})
 })
 @Getter
