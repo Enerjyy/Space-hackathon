@@ -5,6 +5,7 @@ import hackathon.notification.dto.NotificationRequest;
 import hackathon.notification.dto.SendResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -30,7 +31,12 @@ public class TelegramChannel implements NotificationChannel {
 
     public TelegramChannel(NotificationProperties properties) {
         this.properties = properties;
-        this.restClient = RestClient.create();
+        java.net.http.HttpClient httpClient = java.net.http.HttpClient.newBuilder()
+                .connectTimeout(java.time.Duration.ofMillis(properties.getTelegram().getConnectTimeoutMs()))
+                .build();
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+        requestFactory.setReadTimeout(java.time.Duration.ofMillis(properties.getTelegram().getResponseTimeoutMs()));
+        this.restClient = RestClient.builder().requestFactory(requestFactory).build();
     }
 
     @Override

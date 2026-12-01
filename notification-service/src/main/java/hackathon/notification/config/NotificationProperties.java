@@ -34,6 +34,10 @@ public class NotificationProperties {
         private String chatId = "";
         /** Базовый URL Telegram Bot API. */
         private String apiUrl = "https://api.telegram.org";
+        /** Таймаут подключения, мс. */
+        private long connectTimeoutMs = 5000;
+        /** Таймаут чтения ответа, мс. */
+        private long responseTimeoutMs = 10000;
 
         public boolean isEnabled() {
             return enabled;
@@ -65,6 +69,22 @@ public class NotificationProperties {
 
         public void setApiUrl(String apiUrl) {
             this.apiUrl = apiUrl;
+        }
+
+        public long getConnectTimeoutMs() {
+            return connectTimeoutMs;
+        }
+
+        public void setConnectTimeoutMs(long connectTimeoutMs) {
+            this.connectTimeoutMs = connectTimeoutMs;
+        }
+
+        public long getResponseTimeoutMs() {
+            return responseTimeoutMs;
+        }
+
+        public void setResponseTimeoutMs(long responseTimeoutMs) {
+            this.responseTimeoutMs = responseTimeoutMs;
         }
     }
 

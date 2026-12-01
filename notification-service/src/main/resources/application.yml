@@ -11,6 +11,8 @@ notification:
     bot-token: ""        # вставьте токен, полученный у @BotFather
     chat-id: ""          # вставьте ваш chat_id (узнать: @userinfobot)
     api-url: https://api.telegram.org
+    connect-timeout-ms: 5000     # чтобы запрос не вис вечно при проблемах с сетью
+    response-timeout-ms: 10000
   sms:
     enabled: false        # заглушка: пишет текст в лог с пометкой [SMS-STUB]
   stub:

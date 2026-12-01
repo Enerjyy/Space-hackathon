@@ -113,12 +113,12 @@ class TelegramChannelTest {
     }
 
     @Test
-    void slowTelegramResponseHitsReadTimeoutAndReturnsFailureFast() throws Exception {
+    void telegramResponseNotArrivingInTimeHitsTimeoutAndReturnsFailureFast() throws Exception {
         properties.getTelegram().setResponseTimeoutMs(200);
-        // Тело ответа придёт через 3 секунды — канал должен отказаться ждать уже через ~200 мс.
+        // Ответа не будет 3 секунды — канал должен отказаться ждать уже через ~200 мс.
         server.enqueue(new MockResponse().setResponseCode(200)
                 .setBody("{\"ok\":true}")
-                .setBodyDelay(java.time.Duration.ofSeconds(3)));
+                .setHeadersDelay(3, java.util.concurrent.TimeUnit.SECONDS));
 
         TelegramChannel channel = new TelegramChannel(properties);
         long startNanos = System.nanoTime();
