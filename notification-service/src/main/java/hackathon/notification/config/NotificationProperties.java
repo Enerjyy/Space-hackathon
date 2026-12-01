@@ -1,0 +1,108 @@
+package hackathon.notification.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+/**
+ * Конфигурация сервиса уведомлений (секция notification в application.yml).
+ */
+@ConfigurationProperties(prefix = "notification")
+public class NotificationProperties {
+
+    private final Telegram telegram = new Telegram();
+    private final Sms sms = new Sms();
+    private final Stub stub = new Stub();
+
+    public Telegram getTelegram() {
+        return telegram;
+    }
+
+    public Sms getSms() {
+        return sms;
+    }
+
+    public Stub getStub() {
+        return stub;
+    }
+
+    /** Настройки реального Telegram-канала. */
+    public static class Telegram {
+        /** Включён ли канал. */
+        private boolean enabled = true;
+        /** Токен бота от @BotFather. */
+        private String botToken = "";
+        /** chat_id по умолчанию, если не указан в запросе. */
+        private String chatId = "";
+        /** Базовый URL Telegram Bot API. */
+        private String apiUrl = "https://api.telegram.org";
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public String getBotToken() {
+            return botToken;
+        }
+
+        public void setBotToken(String botToken) {
+            this.botToken = botToken;
+        }
+
+        public String getChatId() {
+            return chatId;
+        }
+
+        public void setChatId(String chatId) {
+            this.chatId = chatId;
+        }
+
+        public String getApiUrl() {
+            return apiUrl;
+        }
+
+        public void setApiUrl(String apiUrl) {
+            this.apiUrl = apiUrl;
+        }
+    }
+
+    /** Настройки SMS-заглушки. */
+    public static class Sms {
+        /** Включена ли SMS-заглушка (пишет текст в лог). */
+        private boolean enabled = false;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+    }
+
+    /** Настройки триггера-заглушки по расписанию. */
+    public static class Stub {
+        /** Отправлять ли demo-уведомление по расписанию. */
+        private boolean scheduledEnabled = false;
+        /** Интервал demo-триггера, мс. */
+        private long intervalMs = 30000;
+
+        public boolean isScheduledEnabled() {
+            return scheduledEnabled;
+        }
+
+        public void setScheduledEnabled(boolean scheduledEnabled) {
+            this.scheduledEnabled = scheduledEnabled;
+        }
+
+        public long getIntervalMs() {
+            return intervalMs;
+        }
+
+        public void setIntervalMs(long intervalMs) {
+            this.intervalMs = intervalMs;
+        }
+    }
+}
