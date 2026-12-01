@@ -11,6 +11,7 @@ public class NotificationProperties {
     private final Telegram telegram = new Telegram();
     private final Sms sms = new Sms();
     private final Stub stub = new Stub();
+    private final Cors cors = new Cors();
 
     public Telegram getTelegram() {
         return telegram;
@@ -22,6 +23,10 @@ public class NotificationProperties {
 
     public Stub getStub() {
         return stub;
+    }
+
+    public Cors getCors() {
+        return cors;
     }
 
     /** Настройки реального Telegram-канала. */
@@ -123,6 +128,23 @@ public class NotificationProperties {
 
         public void setIntervalMs(long intervalMs) {
             this.intervalMs = intervalMs;
+        }
+    }
+
+    /** CORS: разрешённые origin для браузерных вызовов /api/v1/notify. */
+    public static class Cors {
+        /**
+         * Разрешённые origin ("*" — любой; для продакшена перечислите конкретные,
+         * например https://app.example.com).
+         */
+        private java.util.List<String> allowedOrigins = java.util.List.of("*");
+
+        public java.util.List<String> getAllowedOrigins() {
+            return allowedOrigins;
+        }
+
+        public void setAllowedOrigins(java.util.List<String> allowedOrigins) {
+            this.allowedOrigins = allowedOrigins;
         }
     }
 }

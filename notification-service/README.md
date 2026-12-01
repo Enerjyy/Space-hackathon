@@ -4,6 +4,8 @@
 
 Стек: Java 17, Spring Boot 3, Maven.
 
+> **Интеграция с PWA/бэкендом:** см. `integration/README-INTEGRATION.md` — там готовый JS-клиент (`integration/notification-client.js`) и инструкция для бэкенда. Быстрая проверка в браузере: http://localhost:8080/test-page.html (когда сервис запущен).
+
 ## Быстрый старт
 
 ### 1. Создайте Telegram-бота

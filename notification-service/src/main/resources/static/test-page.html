@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сервис уведомлений — проверка интеграции</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #f5f6fa; color: #1a1a2e; padding: 24px; }
+        .card { max-width: 640px; margin: 0 auto 16px; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+        h1 { font-size: 20px; margin-bottom: 4px; }
+        .sub { color: #6b7280; font-size: 13px; margin-bottom: 16px; }
+        label { display: block; font-size: 13px; color: #374151; margin: 10px 0 4px; }
+        input { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+        button { width: 100%; padding: 12px; margin-top: 12px; border: 0; border-radius: 8px; background: #2b7de9; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+        button:hover { background: #1f6fd0; }
+        #result { margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 13px; display: none; }
+        #result.ok { display: block; background: #ecfdf5; border: 1px solid #a7f3d0; }
+        #result.err { display: block; background: #fef2f2; border: 1px solid #fecaca; }
+        pre { white-space: pre-wrap; word-break: break-all; margin-top: 6px; font-size: 12px; }
+        .sent { color: #047857; font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>🔔 Сервис уведомлений — проверка интеграции</h1>
+    <div class="sub">Страница лежит в самом сервисе, поэтому запросы уходят без CORS-проблем. Нажмите кнопку — сообщение уйдёт в Telegram (если задан токен) и включённые каналы.</div>
+
+    <label for="phone">Телефон получателя SMS (необязательно)</label>
+    <input id="phone" placeholder="375291112233">
+
+    <button onclick="send('DOC_STATUS_CHANGED')">📄 Документ сменил статус («Исполнен»)</button>
+    <button onclick="send('BALANCE_CHANGED')">💰 Изменился баланс счёта</button>
+    <button onclick="send('SIGN_REQUIRED')">✍️ Документ ожидает подписания</button>
+
+    <label for="customText">Свой текст</label>
+    <input id="customText" placeholder="Например: Заявка принята!">
+    <button onclick="sendCustom()">📨 Отправить свой текст</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    async function post(body) {
+        const box = document.getElementById("result");
+        box.className = "";
+        try {
+            const resp = await fetch("/api/v1/notify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+            });
+            if (!resp.ok && resp.status !== 202) {
+                throw new Error("HTTP " + resp.status);
+            }
+            const report = await resp.json();
+            box.className = "ok";
+            const lines = report.results.map(r =>
+                `${r.success ? "✅" : "❌"} канал <b>${r.channel}</b>` +
+                (r.success ? "" : ` — ${r.error}`)).join("<br>");
+            box.innerHTML =
+                `<div class="sent">Отправлено: ${escapeHtml(report.text)}</div>` +
+                `<pre>${lines}</pre>`;
+        } catch (e) {
+            box.className = "err";
+            box.innerHTML = `Ошибка запроса: <pre>${escapeHtml(e.message)}</pre>` +
+                "<div>Проверьте, что сервис запущен и страница открыта с http://localhost:8080/test-page.html</div>";
+        }
+    }
+
+    function send(eventType) {
+        const phone = document.getElementById("phone").value.trim();
+        const payloads = {
+            DOC_STATUS_CHANGED: { docNumber: "2026136", docDate: "20.11.2026", status: "Исполнен" },
+            BALANCE_CHANGED: { account: "BY02BPSB30121961417139450010", oldBalance: "85642.00", newBalance: "55200.00", currency: "BYN" },
+            SIGN_REQUIRED: { docNumber: "2026112", deadline: "25.11.2026" },
+        };
+        const body = { eventType, payload: payloads[eventType] };
+        if (phone) body.recipientPhone = phone;
+        post(body);
+    }
+
+    function sendCustom() {
+        const text = document.getElementById("customText").value.trim() || "🔔 Тестовое уведомление";
+        post({ eventType: "CUSTOM", payload: { text } });
+    }
+
+    function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+</script>
+</body>
+</html>

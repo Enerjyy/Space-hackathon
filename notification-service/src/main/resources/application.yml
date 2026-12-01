@@ -8,13 +8,15 @@ spring:
 notification:
   telegram:
     enabled: true
-    bot-token: ""        # вставьте токен, полученный у @BotFather
-    chat-id: ""          # вставьте ваш chat_id (узнать: @userinfobot)
+    bot-token: "***TELEGRAM_TOKEN_REMOVED***"        # вставьте токен, полученный у @BotFather
+    chat-id: "***CHAT_ID_REMOVED***"          # вставьте ваш chat_id (узнать: @userinfobot)
     api-url: https://api.telegram.org
     connect-timeout-ms: 5000     # чтобы запрос не вис вечно при проблемах с сетью
     response-timeout-ms: 10000
   sms:
     enabled: false        # заглушка: пишет текст в лог с пометкой [SMS-STUB]
+  cors:
+    allowed-origins: "*"   # для демо: любой origin; для продакшена перечислите конкретные (https://ваш-домен)
   stub:
     scheduled-enabled: false   # demo-триггер: тестовое уведомление раз в interval-ms
     interval-ms: 30000
