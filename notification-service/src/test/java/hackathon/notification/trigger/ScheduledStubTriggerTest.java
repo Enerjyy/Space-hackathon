@@ -3,8 +3,6 @@ package hackathon.notification.trigger;
 import hackathon.notification.config.NotificationProperties;
 import hackathon.notification.dto.EventType;
 import hackathon.notification.dto.NotificationRequest;
-import hackathon.notification.service.MessageTemplateService;
-import hackathon.notification.service.NotificationDispatcher;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -21,8 +19,7 @@ class ScheduledStubTriggerTest {
     void fireDemoEventSkippedWhenScheduledDisabled() {
         properties.getStub().setScheduledEnabled(false);
         List<NotificationRequest> captured = new ArrayList<>();
-        ScheduledStubTrigger trigger = new ScheduledStubTrigger(properties,
-                new NotificationDispatcher(new MessageTemplateService(), List.of()));
+        ScheduledStubTrigger trigger = new ScheduledStubTrigger(properties);
         trigger.start(captured::add);
 
         trigger.fireDemoEvent();
@@ -34,8 +31,7 @@ class ScheduledStubTriggerTest {
     void fireDemoEventSendsCustomRequestWhenScheduledEnabled() {
         properties.getStub().setScheduledEnabled(true);
         List<NotificationRequest> captured = new ArrayList<>();
-        ScheduledStubTrigger trigger = new ScheduledStubTrigger(properties,
-                new NotificationDispatcher(new MessageTemplateService(), List.of()));
+        ScheduledStubTrigger trigger = new ScheduledStubTrigger(properties);
         trigger.start(captured::add);
 
         trigger.fireDemoEvent();

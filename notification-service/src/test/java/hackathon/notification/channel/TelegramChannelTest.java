@@ -111,4 +111,22 @@ class TelegramChannelTest {
         assertEquals("chat id not configured", result.error());
         assertEquals(0, server.getRequestCount());
     }
+
+    @Test
+    void slowTelegramResponseHitsReadTimeoutAndReturnsFailureFast() throws Exception {
+        properties.getTelegram().setResponseTimeoutMs(200);
+        // Тело ответа придёт через 3 секунды — канал должен отказаться ждать уже через ~200 мс.
+        server.enqueue(new MockResponse().setResponseCode(200)
+                .setBody("{\"ok\":true}")
+                .setBodyDelay(java.time.Duration.ofSeconds(3)));
+
+        TelegramChannel channel = new TelegramChannel(properties);
+        long startNanos = System.nanoTime();
+        SendResult result = channel.send("текст", request(null));
+        long elapsedMs = (System.nanoTime() - startNanos) / 1_000_000;
+
+        assertFalse(result.success(), "ожидалась неудача по таймауту, получено: " + result);
+        assertTrue(result.error() != null && !result.error().isBlank());
+        assertTrue(elapsedMs < 2500, "отказ должен прийти быстро, а не через " + elapsedMs + " мс");
+    }
 }

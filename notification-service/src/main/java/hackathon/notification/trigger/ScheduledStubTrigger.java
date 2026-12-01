@@ -3,7 +3,6 @@ package hackathon.notification.trigger;
 import hackathon.notification.config.NotificationProperties;
 import hackathon.notification.dto.EventType;
 import hackathon.notification.dto.NotificationRequest;
-import hackathon.notification.service.NotificationDispatcher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -31,9 +30,8 @@ public class ScheduledStubTrigger implements TriggerSource {
     private volatile Consumer<NotificationRequest> listener = request -> {
     };
 
-    public ScheduledStubTrigger(NotificationProperties properties, NotificationDispatcher dispatcher) {
+    public ScheduledStubTrigger(NotificationProperties properties) {
         this.properties = properties;
-        start(dispatcher::notify);
     }
 
     @Override
