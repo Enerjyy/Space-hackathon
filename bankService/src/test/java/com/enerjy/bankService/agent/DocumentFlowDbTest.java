@@ -386,6 +386,24 @@ class DocumentFlowDbTest extends EmbeddedPostgresBase {
                 "purpose", "Оплата по договору");
     }
 
+    @Test
+    void listDocumentsWithConcreteNumberShowsThatDocumentStatus() {
+        // «Покажи документ 30000004»: модель может выбрать LIST_DOCUMENTS с
+        // docNumber — код маршрутизирует на статус одного документа, а не список.
+        ClientDto client = randomClient();
+        DocumentDto seed = dataset.documents(client.id()).get(0);
+        String number = seed.attribute("COMMON_COLUMNS_DOC_NUMBER");
+        String chat = "doc-num-route-" + UUID.randomUUID();
+
+        String reply = orchestrator.handle("web", chat, intent(Intent.LIST_DOCUMENTS,
+                Map.of("clientId", String.valueOf(client.id()), "docNumber", number)));
+
+        assertTrue(reply.contains(number), reply);
+        assertTrue(reply.contains(seed.status().name()), reply);
+        assertFalse(reply.contains("Нашёл документов"), "это не список: " + reply);
+        assertEquals(SessionState.AWAITING_INTENT, state(chat));
+    }
+
     private UUID sessionId(String chat) {
         return jdbc.queryForObject("SELECT id FROM chat_session WHERE external_chat_id = ?",
                 UUID.class, chat);

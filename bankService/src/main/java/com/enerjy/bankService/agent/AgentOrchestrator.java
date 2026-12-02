@@ -1229,6 +1229,12 @@ public class AgentOrchestrator {
     }
 
     private String onDocuments(UUID sessionId, IntentRequest request) {
+        // Назван номер конкретного документа → это статус одного документа,
+        // а не список (модель иногда путает LIST_DOCUMENTS/DOCUMENT_STATUS —
+        // решает код, не модель).
+        if (firstSlot(request, "docNumber") != null) {
+            return onDocumentStatus(sessionId, request);
+        }
         long step = trace.startStep(sessionId, Intent.LIST_DOCUMENTS.name(),
                 BankApiPort.OP_DOCUMENTS);
         try (TraceService.StepScope scope = trace.openStep(step)) {
