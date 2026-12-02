@@ -224,7 +224,7 @@ class PaymentFlowDbTest extends EmbeddedPostgresBase {
         jdbc.update("UPDATE payment_confirmation SET requested_at = requested_at - interval '2 minutes' "
                 + "WHERE draft_id = ?", draftId(chat));
 
-        var job = new ConfirmationSweepJob(payments, confirmationProps);
+        var job = new ConfirmationSweepJob(payments, new DocumentRepository(jdbc), confirmationProps);
         assertEquals(1, job.sweepExpiredConfirmations());
 
         assertEquals("SILENT_TIMEOUT", confirmationState(chat));
