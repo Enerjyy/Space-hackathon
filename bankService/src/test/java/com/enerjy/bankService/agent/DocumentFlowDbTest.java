@@ -463,4 +463,105 @@ class DocumentFlowDbTest extends EmbeddedPostgresBase {
                 Long.class, chat, status);
         return n == null ? 0 : n;
     }
+
+    // ==================== «создай документ такой же» (слот docNumber) ====================
+
+    @Test
+    void createDocumentFromReferenceNumberTakesCounterpartyFromClientsDirectory() {
+        ClientDto client = randomClient();
+        DocumentDto seed = dataset.documents(client.id()).get(0);
+        String number = seed.attribute("COMMON_COLUMNS_DOC_NUMBER");
+        String cpName = seed.attribute("COMMON_COLUMNS_CONTRAGENT");
+        String chat = "doc-ref-" + UUID.randomUUID();
+
+        String reply = orchestrator.handle("web", chat, intent(Intent.CREATE_DOCUMENT,
+                Map.of("clientId", String.valueOf(client.id()),
+                        "docNumber", number, "amountMinor", "150000",
+                        "dateFrom", "2026-11-14")));
+
+        assertTrue(reply.contains("Черновик документа"), reply);
+        assertTrue(reply.contains(cpName), "контрагент — из документа-образца: " + reply);
+        assertEquals(SessionState.AWAITING_CONFIRMATION, state(chat));
+        assertTrue(countApiCalls(chat, BankApiPort.OP_DOCUMENTS) >= 1);
+    }
+
+    @Test
+    void asksOnlyForMissingAmountWhenCounterpartyGiven() {
+        ClientDto client = randomClient();
+        CounterpartyDto cp = dataset.counterparties(client.id()).get(0);
+        String chat = "doc-amount-" + UUID.randomUUID();
+
+        String reply = orchestrator.handle("web", chat, intent(Intent.CREATE_DOCUMENT,
+                Map.of("counterpartyName", cp.name())));
+
+        assertTrue(reply.contains("сумму"), reply);
+        assertTrue(reply.contains("уже записал"), "названное не переспрашиваем: " + reply);
+        assertEquals(SessionState.AWAITING_PAYMENT_DETAILS, state(chat));
+        assertEquals("document.details:" + cp.name(),
+                sessions.find(sessionId(chat)).orElseThrow().pendingStep(),
+                "контрагент сохранён в ожидании, чтобы не переспрашивать");
+    }
+
+    @Test
+    void replyWhileAwaitingDetailsContinuesCreateDocumentDespiteOtherIntent() {
+        // bypass-путь без слота clientId работает с клиентом по умолчанию —
+        // как в живом демо (ADR-14)
+        long clientId = bankApiProps.getDefaultClientId();
+        CounterpartyDto cp = dataset.counterparties(clientId).get(0);
+        String chat = "doc-bypass-" + UUID.randomUUID();
+        orchestrator.handle("web", chat, intent(Intent.CREATE_DOCUMENT,
+                Map.of("counterpartyName", cp.name())));
+        assertEquals(SessionState.AWAITING_PAYMENT_DETAILS, state(chat));
+
+        // Модель ошибочно относит «1500 рублей» к SEARCH_TXNS — но сессия ждёт
+        // детали документа, и ответ продолжает сценарий CREATE_DOCUMENT.
+        CountingLlm llm = new CountingLlm(
+                "{\"intent\":\"SEARCH_TXNS\",\"confidence\":0.9,\"slots\":{"
+                        + "\"amountMinor\":\"150000\",\"currency\":\"BYN\"}}");
+        com.enerjy.bankService.agent.nlu.NluExtractor nlu =
+                new com.enerjy.bankService.agent.nlu.NluExtractor(
+                        llm, new com.enerjy.bankService.agent.llm.PromptTemplates(), 0.6);
+        RetryProperties retry = new RetryProperties();
+        retry.setBackoff(Duration.ofMillis(10));
+        AgentOrchestrator nluOrch = new AgentOrchestrator(null, bankApi, bankApiProps, documents,
+                trace, sessions, payments, retry, nlu, llm,
+                new com.enerjy.bankService.agent.llm.PromptTemplates(), null, null, null);
+
+        String reply = nluOrch.handleTextReply("web", chat, "1500 рублей").text();
+
+        assertTrue(reply.contains("Черновик документа"), reply);
+        assertEquals(SessionState.AWAITING_CONFIRMATION, state(chat));
+        assertEquals(1, llm.jsonCalls, "NLU вызван ровно один раз");
+    }
+
+    /** Подменный LlmClient: считает вызовы, возвращает заданный JSON. */
+    private static final class CountingLlm implements com.enerjy.bankService.agent.llm.LlmClient {
+        private final String json;
+        int jsonCalls = 0;
+
+        CountingLlm(String json) {
+            this.json = json;
+        }
+
+        @Override
+        public String completeJson(String systemPrompt, String userPrompt) {
+            jsonCalls++;
+            return json;
+        }
+
+        @Override
+        public String completeText(String systemPrompt, String userPrompt) {
+            throw new com.enerjy.bankService.agent.llm.LlmUnavailableException("не используется");
+        }
+
+        @Override
+        public boolean isConfigured() {
+            return true;
+        }
+
+        @Override
+        public String label() {
+            return "fake";
+        }
+    }
 }

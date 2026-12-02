@@ -216,6 +216,30 @@ public class AgentOrchestrator {
                     new IntentRequest(Intent.FIND_ANYTHING, Map.of(), 1.0, text), userMessageId, picked);
         }
         IntentRequest request = classify(sessionId, userMessageId, text, externalChatId);
+        // Детерминированный bypass (по аналогии с «да/нет»): сессия ждёт детали
+        // документа (pending_step document.details/document.counterparty) — ответ
+        // пользователя продолжает сценарий CREATE_DOCUMENT, а не улетает в другой
+        // интент (модель лишь извлекает слоты: сумму/контрагента/дату).
+        String pendingStep = sessions.find(sessionId)
+                .map(SessionRepository.SessionSnapshot::pendingStep).orElse(null);
+        if (("document.details".equals(pendingStep)
+                || pendingStep != null && pendingStep.startsWith("document.details:")
+                || "document.counterparty".equals(pendingStep))
+                && request.intent() != Intent.CREATE_DOCUMENT
+                && request.intent() != Intent.CANCEL_PAYMENT) {
+            Map<String, String> slots = new java.util.LinkedHashMap<>(request.slots());
+            // Частичные слоты не теряются: контрагент, записанный на предыдущем
+            // шаге, хранится в pending_step и подставляется, если модель его
+            // в этом сообщении не увидела.
+            if (pendingStep.startsWith("document.details:") && slots.keySet().stream()
+                    .noneMatch(k -> k.equals("counterpartyName") || k.equals("recipientName")
+                            || k.equals("counterpartyUnp") || k.equals("recipientUnp"))) {
+                slots.put("counterpartyName",
+                        pendingStep.substring("document.details:".length()));
+            }
+            request = new IntentRequest(Intent.CREATE_DOCUMENT, slots,
+                    Math.max(request.confidence(), 0.6), request.rawText());
+        }
         return dispatch(sessionId, request, userMessageId);
     }
 
@@ -513,13 +537,15 @@ public class AgentOrchestrator {
     private String formatSearchResult(SearchTransactionsResponse payload) {
         StringBuilder sb = new StringBuilder();
         sb.append("Нашёл ").append(payload.totalElements()).append(" транзакций. ");
-        sb.append("Первые строки:\n");
-        payload.items().stream().limit(5).forEach(t -> sb.append(
-                "• %s — %s: %s%s\n".formatted(
-                        t.ts().toString().substring(0, 10),
-                        t.counterpartyName(),
-                        t.direction() == com.enerjy.bankService.bank.TransactionDto.Direction.IN ? "+" : "−",
-                        formatMoney(t.amountMinor(), t.currency()))));
+        if (!payload.items().isEmpty()) {
+            sb.append("Первые строки:\n");
+            payload.items().stream().limit(5).forEach(t -> sb.append(
+                    "• %s — %s: %s%s\n".formatted(
+                            t.ts().toString().substring(0, 10),
+                            t.counterpartyName(),
+                            t.direction() == com.enerjy.bankService.bank.TransactionDto.Direction.IN ? "+" : "−",
+                            formatMoney(t.amountMinor(), t.currency()))));
+        }
         if (payload.totalElements() > payload.items().size()) {
             sb.append("… и ещё ").append(payload.totalElements() - payload.items().size()).append(" шт.");
         }
@@ -1318,20 +1344,69 @@ public class AgentOrchestrator {
             String cpUnp = firstSlot(request, "counterpartyUnp", "recipientUnp");
             String amountRaw = firstSlot(request, "amountMinor", "amount");
             Long amount = parseLongOrNull(amountRaw);
+            String refNumber = firstSlot(request, "docNumber");
 
-            if ((cpName == null && cpUnp == null) || amount == null || amount <= 0) {
-                trace.finishStep(step, StepStatus.SKIPPED_NEEDS_INPUT);
-                sessions.update(sessionId, SessionState.AWAITING_PAYMENT_DETAILS,
-                        Intent.CREATE_DOCUMENT.name(),
-                        "Нужны сумма и контрагент (название или УНП) из справочника.",
-                        "document.details");
-                return "Чтобы создать платёжный документ, назовите сумму и контрагента "
-                        + "(название или УНП) — реквизиты возьму только из справочника клиента.";
+            // «Создай документ такой же, как № …»: реквизиты контрагента берём из
+            // существующего документа клиента (это его справочник — ADR-14),
+            // ничего не выдумываем. Модель уже извлекла docNumber и сумму.
+            if (cpName == null && cpUnp == null && refNumber != null) {
+                ApiCall<List<DocumentDto>> refCall = callApiWithRetry(sessionId,
+                        Intent.CREATE_DOCUMENT, BankApiPort.OP_DOCUMENTS,
+                        () -> bankApi.getDocuments(clientId, DocumentFilter.all()), step);
+                if (!refCall.result().isOk()) {
+                    return apiFailure(sessionId, Intent.CREATE_DOCUMENT, refCall, "документов");
+                }
+                String needle = refNumber.trim();
+                Optional<DocumentDto> ref = refCall.result().value().stream()
+                        .filter(d -> needle.equals(d.attribute("COMMON_COLUMNS_DOC_NUMBER"))
+                                || needle.equals(String.valueOf(d.id())))
+                        .findFirst();
+                if (ref.isEmpty()) {
+                    trace.finishStep(step, StepStatus.SKIPPED_NEEDS_INPUT);
+                    sessions.update(sessionId, SessionState.AWAITING_PAYMENT_DETAILS,
+                            Intent.CREATE_DOCUMENT.name(),
+                            "Документ-образец не найден.", "document.details");
+                    return "Документ № " + needle + " не нашёл в ваших документах — данные "
+                            + "не выдумываю. Назовите контрагента (название или УНП) и сумму.";
+                }
+                cpName = ref.get().attribute("COMMON_COLUMNS_CONTRAGENT");
+                cpUnp = ref.get().attribute("COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER");
+                trace.recordEvidence("document.refCounterparty",
+                        cpName + " (УНП " + cpUnp + ") из документа № " + needle,
+                        FactSource.API_FACT, apiOrigin(BankApiPort.OP_DOCUMENTS));
             }
 
+            boolean haveCounterparty = cpName != null || cpUnp != null;
+            boolean haveAmount = amount != null && amount > 0;
+            if (!haveCounterparty || !haveAmount) {
+                // Спрашиваем только то, чего не хватает; названное — не переспрашиваем.
+                trace.finishStep(step, StepStatus.SKIPPED_NEEDS_INPUT);
+                String recognized = "";
+                if (haveAmount) {
+                    recognized = " Сумму " + formatMoney(amount, "BYN") + " уже записал.";
+                }
+                if (haveCounterparty) {
+                    recognized = " Контрагента «" + (cpName != null ? cpName : cpUnp)
+                            + "» уже записал.";
+                }
+                sessions.update(sessionId, SessionState.AWAITING_PAYMENT_DETAILS,
+                        Intent.CREATE_DOCUMENT.name(),
+                        haveCounterparty ? "Нужна сумма." : "Нужен контрагент.",
+                        haveCounterparty
+                                ? "document.details:" + (cpName != null ? cpName : cpUnp)
+                                : "document.details");
+                if (!haveCounterparty) {
+                    return "Контрагента не понял — назовите название или УНП из справочника "
+                            + "(реквизиты беру только из справочника клиента)." + recognized;
+                }
+                return "Назовите, пожалуйста, сумму документа." + recognized;
+            }
+
+            final String resolvedCpName = cpName;
+            final String resolvedCpUnp = cpUnp;
             ApiCall<List<CounterpartyDto>> cpCall = callApiWithRetry(sessionId,
                     Intent.CREATE_DOCUMENT, BankApiPort.OP_COUNTERPARTIES,
-                    () -> bankApi.getCounterparties(clientId, cpUnp, cpName), step);
+                    () -> bankApi.getCounterparties(clientId, resolvedCpUnp, resolvedCpName), step);
             if (!cpCall.result().isOk()) {
                 return apiFailure(sessionId, Intent.CREATE_DOCUMENT, cpCall, "контрагентов");
             }
@@ -1398,8 +1473,16 @@ public class AgentOrchestrator {
                 purpose = "Оплата по документу";
                 recordAssumption(sessionId, Intent.CREATE_DOCUMENT, "purpose", purpose);
             }
-            LocalDate docDate = LocalDate.now(ZoneOffset.UTC);
-            String docNumber = "AI-" + UUID.randomUUID().toString()
+            LocalDate docDate = parseDate(firstSlot(request, "dateFrom"));
+            if (docDate == null) {
+                docDate = LocalDate.now(ZoneOffset.UTC);
+                recordAssumption(sessionId, Intent.CREATE_DOCUMENT, "docDate",
+                        docDate.toString());
+            } else {
+                trace.recordEvidence("docDate", docDate.toString(), FactSource.USER_INPUT,
+                        messageOrigin(userMessageId));
+            }
+            String newDocNumber = "AI-" + UUID.randomUUID().toString()
                     .substring(0, 8).toUpperCase(Locale.ROOT);
 
             trace.recordEvidence("amountMinor", String.valueOf(amount), FactSource.USER_INPUT,
@@ -1424,7 +1507,7 @@ public class AgentOrchestrator {
             long bankDocumentId = createCall.result().value().id();
 
             List<DocumentDto.Attribute> attributes = documentAttributes(client, counterparty, account,
-                    amount, currency, purpose, docNumber, docDate);
+                    amount, currency, purpose, newDocNumber, docDate);
             ApiCall<DocumentDto> patchCall = callApiWithRetry(sessionId, Intent.CREATE_DOCUMENT,
                     BankApiPort.OP_DOCUMENT_PATCH,
                     () -> bankApi.patchDocument(clientId, bankDocumentId,
@@ -1438,14 +1521,14 @@ public class AgentOrchestrator {
             UUID draftId = documents.insertDraft(sessionId, clientId, bankDocumentId, account,
                     amount, currency, counterparty.counterpartyId(), counterparty.unp(),
                     counterparty.name(), counterparty.account(), counterparty.bank(),
-                    counterparty.bic(), purpose, docNumber, docDate, UUID.randomUUID(),
+                    counterparty.bic(), purpose, newDocNumber, docDate, UUID.randomUUID(),
                     Instant.now().plus(Duration.ofHours(24)));
             UUID confirmationId = documents.insertConfirmation(draftId);
             trace.finishStep(patchCall.stepId(), StepStatus.DONE);
             trace.recordEvidence("document.bankId", String.valueOf(bankDocumentId),
                     FactSource.API_FACT, apiOrigin(BankApiPort.OP_DOCUMENT_CREATE));
 
-            String ask = "Черновик документа № " + docNumber + " создан: "
+            String ask = "Черновик документа № " + newDocNumber + " создан: "
                     + formatMoney(amount, currency) + " контрагенту " + counterparty.name()
                     + " (УНП " + counterparty.unp() + "), счёт списания " + account
                     + ". Подписать и отправить в банк? Ответьте «да» или «нет».";
