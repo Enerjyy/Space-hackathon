@@ -13,6 +13,9 @@ import com.enerjy.bankService.bank.api.DocumentFilter;
 import com.enerjy.bankService.bank.api.DocumentIdResponse;
 import com.enerjy.bankService.bank.api.PatchDocumentRequest;
 import com.enerjy.bankService.bank.api.SignDocumentRequest;
+import com.enerjy.bankService.bank.api.UniversalSearchMatches;
+import com.enerjy.bankService.bank.api.UniversalSearchRequest;
+import com.enerjy.bankService.bank.api.UniversalSearchResponse;
 import com.enerjy.bankService.trace.TraceSink;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -301,6 +304,84 @@ public final class InMemoryBankApiAdapter implements BankApiPort {
             }
         }
         return record(OP_DOCUMENT_SIGN, request, result);
+    }
+
+    // ==================== нечёткий поиск (ADR-17) ====================
+
+    @Override
+    public BankApiResult<UniversalSearchResponse> universalSearch(UniversalSearchRequest request) {
+        BankApiResult<UniversalSearchResponse> result;
+        if (request == null || request.q() == null || request.q().isBlank()) {
+            result = error(400, "VALIDATION_ERROR");
+        } else if (failing(OP_UNIVERSAL_SEARCH)) {
+            result = error(500, "INTERNAL_ERROR");
+        } else {
+            result = BankApiResult.ok(search(request));
+        }
+        return record(OP_UNIVERSAL_SEARCH, request, result);
+    }
+
+    private UniversalSearchResponse search(UniversalSearchRequest request) {
+        String lower = request.q().trim().toLowerCase();
+        Set<String> types = request.effectiveTypes();
+        int limit = request.effectiveLimit();
+        List<UniversalSearchResponse.Match> matches = new ArrayList<>();
+        if (types.contains(UniversalSearchRequest.TYPE_DOCUMENT)) {
+            List<DocumentDto> documents = new ArrayList<>(dataset.allDocuments());
+            documents.addAll(created.values());
+            documents.stream()
+                    .sorted(Comparator.comparingLong(DocumentDto::id))
+                    .filter(d -> UniversalSearchMatches.documentMatches(d, lower))
+                    .limit(limit)
+                    .map(UniversalSearchMatches::document)
+                    .forEach(matches::add);
+        }
+        if (types.contains(UniversalSearchRequest.TYPE_COUNTERPARTY)) {
+            dataset.allCounterparties().stream()
+                    .sorted(Comparator.comparing(CounterpartyDto::counterpartyId)
+                            .thenComparing(CounterpartyDto::account))
+                    .filter(cp -> UniversalSearchMatches.counterpartyMatches(cp, lower))
+                    .limit(limit)
+                    .map(UniversalSearchMatches::counterparty)
+                    .forEach(matches::add);
+        }
+        if (types.contains(UniversalSearchRequest.TYPE_CLIENT)) {
+            dataset.allClients().stream()
+                    .sorted(Comparator.comparingLong(ClientDto::id))
+                    .filter(c -> UniversalSearchMatches.clientMatches(c, lower))
+                    .limit(limit)
+                    .map(UniversalSearchMatches::client)
+                    .forEach(matches::add);
+        }
+        if (types.contains(UniversalSearchRequest.TYPE_ACCOUNT)) {
+            Map<String, AccountRef> accounts = new LinkedHashMap<>();
+            for (ClientDto client : dataset.allClients()) {
+                if (client.accounts() == null) {
+                    continue;
+                }
+                for (String account : client.accounts()) {
+                    accounts.putIfAbsent(account, new AccountRef(account, client.id(), null));
+                }
+            }
+            for (BalanceDto balance : dataset.allBalances()) {
+                accounts.merge(balance.accountNumber(),
+                        new AccountRef(balance.accountNumber(), balance.clientId(), balance),
+                        (existing, incoming) -> existing.balance() != null ? existing : incoming);
+            }
+            accounts.values().stream()
+                    .sorted(Comparator.comparing(AccountRef::accountNumber))
+                    .filter(a -> UniversalSearchMatches.accountMatches(a.accountNumber(), lower))
+                    .limit(limit)
+                    .map(a -> UniversalSearchMatches.account(a.accountNumber(), a.clientId(),
+                            a.balance()))
+                    .forEach(matches::add);
+        }
+        List<UniversalSearchResponse.Match> trimmed =
+                matches.size() > limit ? matches.subList(0, limit) : matches;
+        return new UniversalSearchResponse(trimmed);
+    }
+
+    private record AccountRef(String accountNumber, long clientId, BalanceDto balance) {
     }
 
     // ==================== для проверок в тестах ====================

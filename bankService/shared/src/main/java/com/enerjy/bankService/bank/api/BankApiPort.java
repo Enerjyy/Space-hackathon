@@ -19,6 +19,7 @@ public interface BankApiPort {
     String OP_DOCUMENT_CREATE = "bankapi.documents.create";
     String OP_DOCUMENT_PATCH = "bankapi.documents.patch";
     String OP_DOCUMENT_SIGN = "bankapi.documents.sign";
+    String OP_UNIVERSAL_SEARCH = "bankapi.search.universal";
 
     BankApiResult<ClientDto> getClient(long clientId);
 
@@ -35,4 +36,7 @@ public interface BankApiPort {
 
     BankApiResult<DocumentDto> signDocument(long clientId, long documentId, SignDocumentRequest request,
                                             String idempotencyKey);
+
+    /** Нечёткий поиск банка по неполному запросу (ADR-17): документы, контрагенты, клиенты, счета. */
+    BankApiResult<UniversalSearchResponse> universalSearch(UniversalSearchRequest request);
 }

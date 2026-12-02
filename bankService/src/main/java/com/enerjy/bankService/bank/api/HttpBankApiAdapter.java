@@ -45,6 +45,9 @@ public class HttpBankApiAdapter implements BankApiPort {
     };
     private static final TypeReference<DocumentDto> DOCUMENT = new TypeReference<>() {
     };
+    private static final TypeReference<UniversalSearchResponse> UNIVERSAL_SEARCH =
+            new TypeReference<>() {
+    };
 
     private final MockBankProperties props;
     private final Contracts contracts;
@@ -121,6 +124,13 @@ public class HttpBankApiAdapter implements BankApiPort {
         return call(OP_DOCUMENT_SIGN, "POST",
                 "/api/v1/clients/" + clientId + "/documents/" + documentId + "/sign",
                 MAPPER.writeValueAsString(request), idempotencyKey, "document.schema.json", DOCUMENT);
+    }
+
+    @Override
+    public BankApiResult<UniversalSearchResponse> universalSearch(UniversalSearchRequest request) {
+        return call(OP_UNIVERSAL_SEARCH, "POST", "/api/v1/search",
+                MAPPER.writeValueAsString(request), null,
+                "universal-search-response.schema.json", UNIVERSAL_SEARCH);
     }
 
     // ==================== общий вызов ====================
