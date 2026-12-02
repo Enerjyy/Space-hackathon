@@ -38,8 +38,12 @@ public final class BankApiDataGenerator {
     public static final long SEED = 0xBA2C2026L;
 
     public static final int GENERATED_CLIENTS = 70;
-    public static final int GENERATED_COUNTERPARTIES = 135;
+    /** 133 контрагента пула генерации + 2 доборных для клиента 2000000033 = 135. */
+    public static final int GENERATED_COUNTERPARTIES = 133;
     public static final int GENERATED_DOCUMENTS = 270;
+
+    /** Доборные контрагенты клиента 2000000033 (неровность Этапа 1). */
+    public static final long COMPLETED_CLIENT_33 = 2000000033L;
 
     private static final DateTimeFormatter DOC_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final DateTimeFormatter DOC_TS = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
@@ -138,6 +142,42 @@ public final class BankApiDataGenerator {
             cpsByClient.computeIfAbsent(owner, k -> new ArrayList<>()).add(cp);
         }
 
+        // ---------- добор неровностей Этапа 1 (единообразно, решение в ADR-15) ----------
+        // Фикстуры остаются дословными; недостающие сущности достраиваются в generated:
+        //  2000000022 — счёт BY66… из «Клиенты список» есть у клиента, но без баланса → строка баланса;
+        //  2000000024 — нет счетов, type.id=null → счёт + заполненный тип (ИП, как в nameShort);
+        //  2000000033 — есть счёт/баланс, нет справочника контрагентов и документов →
+        //               2 доборных контрагента (CP-151/CP-152) + документы из общего пула;
+        //  2000000034 — нет счетов, branch.bic=null → счёт + филиал.
+        List<ObjectNode> completionClients = new ArrayList<>();
+        JsonNode fixturesClients = MAPPER.readTree(
+                Files.readString(root.resolve("fixtures").resolve("clients.json"))).path("clients");
+
+        ObjectNode c22 = copyClient(fixturesClients, 2000000022L);
+        String account22 = "BY66BPSB30121962750139330012";
+        ObjectNode c24 = copyClient(fixturesClients, 2000000024L);
+        String account24 = completionIban(24);
+        c24.putArray("accounts").add(account24);
+        ((ObjectNode) c24.path("type")).put("id", 2);
+        ObjectNode c34 = copyClient(fixturesClients, 2000000034L);
+        String account34 = completionIban(34);
+        c34.putArray("accounts").add(account34);
+        ((ObjectNode) c34.path("branch")).put("bic", "BPSBBY2X");
+        completionClients.add(c24);
+        completionClients.add(c34);
+
+        List<CounterpartyDto> cps33 = new ArrayList<>();
+        for (int j = 0; j < 2; j++) {
+            int i = GENERATED_COUNTERPARTIES + j;
+            CounterpartyDto cp = new CounterpartyDto(String.format("CP-%03d", 151 + j),
+                    CP_NAMES[i % CP_NAMES.length] + " " + (i + 1),
+                    String.format("%09d", 400000001 + i),
+                    cpIban(i), BANK_NAMES[i % BANK_NAMES.length], "BPSBBY2X");
+            generatedCounterparties.add(cp);
+            cps33.add(cp);
+        }
+        cpsByClient.put(COMPLETED_CLIENT_33, cps33);
+
         // ---------- балансы ----------
         List<ObjectNode> generatedBalances = new ArrayList<>();
         for (int i = 0; i < generatedClients.size(); i++) {
@@ -154,12 +194,23 @@ public final class BankApiDataGenerator {
             }
         }
 
+        // Балансы доборных счетов (неровности Этапа 1).
+        generatedBalances.add(balanceNode(2000000022L, account22,
+                money(150_00L + random.nextInt(20_000_00))));
+        generatedBalances.add(balanceNode(2000000024L, account24,
+                money(100_00L + random.nextInt(20_000_00))));
+        generatedBalances.add(balanceNode(2000000034L, account34,
+                money(100_00L + random.nextInt(20_000_00))));
+
         // ---------- документы ----------
         List<Eligible> eligible = new ArrayList<>();
         for (ClientDto client : fixtures.allClients()) {
             List<CounterpartyDto> cps = fixtures.counterparties(client.id());
             if (!client.accounts().isEmpty() && !cps.isEmpty()) {
                 eligible.add(new Eligible(client, cps));
+            } else if (client.id() == COMPLETED_CLIENT_33) {
+                // 2000000033: в дословных fixtures контрагентов нет — используем доборные.
+                eligible.add(new Eligible(client, cps33));
             }
         }
         for (ClientDto client : generatedClients) {
@@ -190,6 +241,7 @@ public final class BankApiDataGenerator {
         ObjectNode clientsRoot = NODES.objectNode();
         ArrayNode clientsArray = clientsRoot.putArray("clients");
         generatedClients.forEach(c -> clientsArray.add(clientNode(c)));
+        completionClients.forEach(clientsArray::add);
         write(out.resolve("clients.json"), clientsRoot);
 
         ObjectNode cpRoot = NODES.objectNode();
@@ -359,13 +411,26 @@ public final class BankApiDataGenerator {
     }
 
     private static String iban(int client, int account) {
-        return "BY02BPSB" + String.format("%04d", 2026)
-                + String.format("%016d", 1_000_000_000_000_000L + client * 10L + account);
+        return "BY02BPSB3012" + String.format("%016d", 1_000_000_000_000_000L + client * 10L + account);
+    }
+
+    /** Счёт для доборных клиентов (неровности Этапа 1): тот же шаблон BYxxBPSB3012, 28 символов. */
+    private static String completionIban(long clientId) {
+        return "BY02BPSB3012" + String.format("%016d", 4_000_000_000_000_000L + clientId);
     }
 
     private static String cpIban(int index) {
-        return "BY02BPSB" + String.format("%04d", 2027)
-                + String.format("%016d", 2_000_000_000_000_000L + index);
+        return "BY02BPSB3012" + String.format("%016d", 3_000_000_000_000_000L + index);
+    }
+
+    /** Копия клиента из дословных fixtures (для добора счетов/филиала/типа в generated). */
+    private static ObjectNode copyClient(JsonNode fixturesClients, long clientId) {
+        for (JsonNode node : fixturesClients) {
+            if (node.path("id").asLong() == clientId) {
+                return (ObjectNode) node.deepCopy();
+            }
+        }
+        throw new IllegalStateException("Клиент " + clientId + " не найден в fixtures/clients.json");
     }
 
     private static String money(long minor) {
