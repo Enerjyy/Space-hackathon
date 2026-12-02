@@ -106,17 +106,43 @@ Flyway + `ddl-auto=validate` (ADR-4), wrapper Gradle 9.8.2, без push.
 
 ## Этап 2 — Поисковый слой: ILIKE в БД
 
-- [ ] mockBank: поисковый эндпоинт с `ILIKE` в SQL по колонкам и по
+- [x] mockBank: поисковый эндпоинт с `ILIKE` в SQL по колонкам и по
       `attributes` JSONB; пустой q → 400; режимы сбоев сохранены;
       тесты мока (частичное слово, регистр, много совпадений, 0, 400)
-- [ ] bankService: `BankApiPort.OP_UNIVERSAL_SEARCH` + реализация в
+      *(как сделано: `POST /api/v1/search` в `BankApiController` — ILIKE по
+      колонкам `mb_clients`/`mb_counterparties`/`mb_client_accounts`/
+      `mb_balances` и по values JSONB `attributes` документов (7 поисковых
+      реквизитов ADR-17); пустой q/пустое тело → 400 в формате архива;
+      режимы через `MockModeService` (per-op ключ `universal-search`): EMPTY →
+      пустой список, ERROR500/FLAKY → 500, latency сохранён; регистр
+      сворачивается `translate(lower(...))` — работает на локали C embedded PG,
+      см. ADR-17 детали в TASK_MAP; тесты `MockBankUniversalSearchTest` — 15 кейсов)*
+- [x] bankService: `BankApiPort.OP_UNIVERSAL_SEARCH` + реализация в
       `HttpBankApiAdapter` (валидация по схеме, trace_api_call) + in-memory
       fake в `InMemoryBankApiAdapter`
-- [ ] Локальный поиск по `payment_draft`/`document_draft` (ILIKE, JdbcTemplate)
+      *(как сделано: `OP_UNIVERSAL_SEARCH = "bankapi.search.universal"`, метод
+      `universalSearch(UniversalSearchRequest)`; HTTP-адаптер валидирует ответ по
+      `universal-search-response.schema.json` и пишет каждый вызов в
+      `trace_api_call`; 4xx/5xx — общий `parseError` (пустой q → 400
+      `BAD_REQUEST`); fake — та же семантика поверх того же `BankApiDataset` +
+      `failNext/failAlways(OP_UNIVERSAL_SEARCH)`; DTO поиска — в `:shared`
+      `bank/api/UniversalSearchRequest|Response|Matches`)*
+- [x] Локальный поиск по `payment_draft`/`document_draft` (ILIKE, JdbcTemplate)
       и мерж с ответом банка; пометка источника каждой находки
       (банковская/локальная)
-- [ ] Тесты слоя: embedded PG — поиск по всем типам сущностей, регистр/частичное
+      *(как сделано: `agent/search/LocalSearchService` — ILIKE по получателю/
+      УНП/назначению/счёту платежа и контрагенту/УНП/назначению/номеру/счетам
+      документа; `UniversalSearchService` мержит банк+локально с дедупликацией
+      по (source, entityType, id) и лимитом ≤ 50; находка
+      `SearchHit{entityType,id,title,fields,source}`, источник
+      `SearchSource.BANK|LOCAL` — уйдёт в FactSource на Этапе 3; ошибка банка не
+      глушит локальные находки — `SearchResult.error` для честного отказа)*
+- [x] Тесты слоя: embedded PG — поиск по всем типам сущностей, регистр/частичное
       совпадение, 0 совпадений, лимит выдачи, пустой запрос
+      *(как сделано: `agent/search/UniversalSearchServiceDbTest` — 8 кейсов на
+      embedded PG: все типы сущностей через fake, частичное слово/регистр, 0
+      совпадений, пустой запрос, локальные черновики LOCAL, мерж, дедупликация
+      счета, лимит, сбой банка (failAlways → error + только локальные находки))*
 
 ## Этап 3 — Модель, оркестратор, кнопки
 

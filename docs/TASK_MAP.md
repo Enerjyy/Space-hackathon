@@ -63,6 +63,45 @@ PostgreSQL 16 (порт 5442, docker-compose), React/Vite frontend `tsService`,
 | ADR-16 | Граница LLM для новых данных | **В LLM уходит только текст пользователя** (ADR-11), ответы API (клиенты/счета/балансы/документы) в промпт не попадают. Модель классифицирует intent и извлекает слоты; все реквизиты подставляет код из `BankApiPort`, каждое поле помечается `FactSource`. | Инвариант 4/2: API-факты не уходят в модель и не выдумываются моделью |
 | ADR-17 | Нечёткий поиск по неполному запросу (2026-12-02) | **Границы фичи:** новый intent `FIND_ANYTHING` — только поиск, read-only: ничего не создаёт, не изменяет, не подписывает. **Модель:** тот же один constrained-JSON вызов `NluExtractor` расширяется слотами `searchQuery` + `searchVariants` (варианты «как ещё может называться» — только из текста пользователя: склонения, аббревиатуры, уточнения; без выдумывания данных — ADR-16). Фолбэк без модели/без вариантов — один прямой LIKE по `searchQuery`. **Поиск:** новый эндпоинт мок-банка `POST /api/v1/search` с `ILIKE '%…%'` в SQL (включая values JSONB `attributes` документов) + локальный ILIKE по `payment_draft`/`document_draft` в bankService; мерж результатов делает код, каждая находка помечена источником (банковская/локальная). **Поисковые поля:** документы — назначение, номер, контрагент, УНП контрагента, счёт/банк контрагента, DOC_REFERENCE; платежи/драфты — получатель, УНП получателя, назначение, счёт; контрагенты — имя, УНП, номер счёта, банк; клиенты — имя, УНП; счета — номер. **Выдача:** 1 совпадение → сразу ответ с FactSource; 2–8 → нумерованный список + клавиатура кнопок; >8 → первые 8 кнопок + «…и ещё N — уточните запрос»; 0 → честное «не нашёл» + подсказка (не выдумывать). **Мост «оркестратор → клавиатура»:** оркестратор возвращает структурированный ответ {текст + кнопки} через новый тип результата, каналы рендерят сами: web — `chat_message.keyboard_json`, telegram — reply-keyboard (label кнопки = её текст); оркестратор каналов не знает (ADR-5). **Выбор:** `chat_session.pending_step = search.pick:<matchRef>` — по аналогии с `document.sign:<draftId>:<confirmationId>`; выбор (reply-текст или callback) возвращает пользователя в сценарий с выбранной сущностью (документ → статус, контрагент → реквизиты, платёж → статус драфта); TTL — обычный. **Судьба старых интентов:** не ломаются — `FIND_ANYTHING` добавляется, существующие intent'ы/порты/эндпоинты не изменяются; точные запросы (номер документа, точный УНП) по-прежнему обрабатываются старым путём. | Инварианты: модель не ищет в БД и не вызывает API (только извлекает варианты из текста, инвариант 2); API-данные в LLM не уходят (ADR-16); подписание только после GRANTED — поиск инвариант 1 не трогает; всё поверх `ChatChannel` (ADR-5) |
 
+### ADR-17 — детали реализации Этапа 2 (2026-12-02)
+
+**Где что лежит.** DTO поиска — в `:shared` `bank/api/UniversalSearchRequest|Response|Matches`
+(форма ответа `{matches:[{entityType,id,title,fields}]}` — по схемам Этапа 1);
+эндпоинт — `POST /api/v1/search` в `mockBank/api/BankApiController` (guard через
+`MockModeService`, per-operation ключ `universal-search`, EMPTY → пустой `matches`,
+ERROR500/FLAKY → 500, пустой `q` → 400 в формате архива; некорректное тело → 400).
+ILIKE-запросы — `BankApiRepository.searchDocuments/Counterparties/Clients/Accounts`.
+
+**Регистронезависимость без зависимости от локали БД.** Embedded PG сидирует кластер
+с locale C: `ILIKE` не сворачивает кириллицу («ромашк» не находил «Ромашка»), а реальные
+кластеры имеют разные локали. Решение: обе стороны сравнения приводятся к нижнему
+регистру в самом SQL — `translate(lower(expr), 'АБВГ…Ё', 'абвг…ё') ILIKE translate(lower(?), …)`
+(хелперы `UniversalSearchMatches.fold/likePattern`, один источник для мок-банка и
+локального поиска). Оператор `ILIKE '%…%'` в SQL сохранён, как в ТЗ.
+
+**Банк-слой.** `BankApiPort.OP_UNIVERSAL_SEARCH = "bankapi.search.universal"` +
+`universalSearch(...)`; `HttpBankApiAdapter` — POST с JSON-телом, ответ валидируется
+`universal-search-response.schema.json`, каждый вызов — в `trace_api_call`; 4xx/5xx —
+через общий `parseError` (пустой q → 400 `BAD_REQUEST`). In-memory fake
+(`testsupport/InMemoryBankApiAdapter`) — та же семантика поверх того же
+`BankApiDataset` (+ инъекция сбоя через `failNext/failAlways(OP_UNIVERSAL_SEARCH)`).
+
+**Локальный поиск и мерж.** `agent/search/`: `LocalSearchService` — ILIKE по
+`payment_draft` (получатель, УНП, назначение, счёт) и `document_draft` (контрагент,
+УНП, назначение, номер, счёта) через `JdbcTemplate`;
+`UniversalSearchService` — банк + локально, дедупликация по (source, entityType, id),
+лимит ≤ 50; находка = `SearchHit{entityType, id, title, fields, source}` — источник
+`SearchSource.BANK|LOCAL` уйдёт в FactSource на Этапе 3. Локальные типы —
+`PAYMENT_DRAFT`/`DOCUMENT_DRAFT` (в запрос мока не входят). Ошибка банка не глушит
+локальные находки: `SearchResult.error` сообщается наверх для честного отказа.
+
+**Тесты.** `mockBank/MockBankUniversalSearchTest` (HTTP, embedded PG, 15 кейсов:
+частичное слово/регистр, поиск по номеру, DOC_REFERENCE, назначению, контрагенту,
+УНП/счёту/банку контрагента, много/0 совпадений, лимит, фильтр entityTypes,
+пустой q/пустое тело/битый JSON → 400, режимы empty/error500/flaky) и
+`agent/search/UniversalSearchServiceDbTest` (embedded PG, fake: все типы сущностей,
+локальные черновики с пометкой LOCAL, мерж, дедупликация счета, лимит, сбой банка).
+
 ### ADR-12+ — детали реализации (2026-12-02)
 
 **Границы нового слоя.** Данные архива лежат в `bank-api/fixtures/` (дословно из docx) и
