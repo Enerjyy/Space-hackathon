@@ -115,16 +115,38 @@ public class TelegramChatChannel implements ChatChannel {
 
     @Override
     public void send(String chatId, String text) {
+        send(chatId, text, null);
+    }
+
+    /**
+     * Отправка с reply-клавиатурой (ADR-17): label кнопки = её текст, нажатие
+     * отправляет этот текст боту (детерминированный выбор из кнопок поиска).
+     */
+    @Override
+    public void send(String chatId, String text, java.util.List<String> replyLabels) {
         if (properties.getToken().isBlank()) {
             log.error("Нельзя отправить сообщение: токен Telegram-бота не задан");
             return;
         }
         try {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("chat_id", chatId);
+            payload.put("text", text);
+            if (replyLabels != null && !replyLabels.isEmpty()) {
+                // одна строка кнопок {text: label}; одноразовая — после выбора исчезает
+                java.util.List<java.util.Map<String, String>> row = replyLabels.stream()
+                        .map(label -> java.util.Map.of("text", label))
+                        .toList();
+                payload.put("reply_markup", java.util.Map.of(
+                        "keyboard", java.util.List.of(row),
+                        "one_time_keyboard", true,
+                        "resize_keyboard", true));
+            }
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(API_BASE + properties.getToken() + "/sendMessage"))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(
-                            mapper.writeValueAsString(new SendMessageRequest(chatId, text))))
+                            mapper.writeValueAsString(payload)))
                     .build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (!response.body().contains("\"ok\":true")) {
@@ -166,9 +188,5 @@ public class TelegramChatChannel implements ChatChannel {
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     record TelegramUser(Long id, String firstName, String username) {
-    }
-
-    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-    record SendMessageRequest(String chatId, String text) {
     }
 }

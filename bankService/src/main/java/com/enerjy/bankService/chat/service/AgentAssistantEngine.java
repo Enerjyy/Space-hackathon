@@ -1,12 +1,14 @@
 package com.enerjy.bankService.chat.service;
 
 import com.enerjy.bankService.agent.AgentOrchestrator;
+import com.enerjy.bankService.agent.AgentReply;
 import com.enerjy.bankService.chat.dto.MessageDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -42,21 +44,38 @@ public class AgentAssistantEngine implements AssistantEngine {
     @Override
     public AssistantReply reply(ConversationContext ctx) {
         if (ctx.callbackPayload() != null) {
-            // Колбэки клавиатур (меню и т.п.) — это UI-флоу старого движка.
+            // ADR-17: выбор из кнопок поиска идёт оркестратору (callback-путь),
+            // остальные колбэки клавиатур (меню и т.п.) — UI-флоу старого движка.
+            if (ctx.callbackPayload().startsWith("search.pick:")) {
+                AgentReply pick = orchestrator.handlePickCallback(
+                        channel, chatKey(ctx), ctx.callbackPayload());
+                return new AssistantReply(pick.text(), null, menuKeyboard());
+            }
             return legacyEngine.reply(ctx);
         }
         String text = ctx.userText() == null ? "" : ctx.userText().trim();
         if (text.isEmpty()) {
             return legacyEngine.reply(ctx);
         }
-        String chatKey = "web-conv:" + ctx.userId();
-        String answer = orchestrator.handleText(channel, chatKey, text);
-        return new AssistantReply(
-                answer,
-                null,
-                List.of(List.of(
-                        new MessageDto.KeyboardButtonDto("menu", "В меню", "callback", "menu", null)
-                ))
-        );
+        AgentReply reply = orchestrator.handleTextReply(channel, chatKey(ctx), text);
+        // Мост «оркестратор → клавиатура» (ADR-17): кнопки выбора сохраняются
+        // в keyboard_json; reply-кнопка (текст = label) идёт тем же путём.
+        List<List<MessageDto.KeyboardButtonDto>> keyboard = new ArrayList<>();
+        for (AgentReply.Button button : reply.buttons()) {
+            keyboard.add(List.of(new MessageDto.KeyboardButtonDto(
+                    button.id(), button.label(), "callback", button.payload(), null)));
+        }
+        keyboard.addAll(menuKeyboard());
+        return new AssistantReply(reply.text(), null, keyboard);
+    }
+
+    private List<List<MessageDto.KeyboardButtonDto>> menuKeyboard() {
+        return List.of(List.of(
+                new MessageDto.KeyboardButtonDto("menu", "В меню", "callback", "menu", null)
+        ));
+    }
+
+    private String chatKey(ConversationContext ctx) {
+        return "web-conv:" + ctx.userId();
     }
 }

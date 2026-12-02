@@ -20,20 +20,24 @@ public class ConfirmationSweepJob {
 
     private final PaymentRepository payments;
     private final DocumentRepository documents;
+    private final SearchOfferRepository searchOffers;
     private final ConfirmationProperties properties;
 
     /**
      * Интервал свипирования конфигурируется отдельно от TTL
      * (payment.confirmation.sweep-interval, по умолчанию 10 с).
-     * @return число закранных подтверждений (платежи + документы)
+     * @return число закранных подтверждений (платежи + документы) и истёкших
+     *         выборов поиска (ADR-17: pending_step search.pick старше TTL
+     *         сбрасывает сессию — честное сообщение придёт при следующем ответе)
      */
     @Scheduled(fixedDelayString = "${payment.confirmation.sweep-interval:PT10S}")
     public int sweepExpiredConfirmations() {
         Instant cutoff = Instant.now().minus(properties.getTtl());
         int swept = payments.sweepSilentTimeouts(cutoff);
         swept += documents.sweepSilentTimeouts(cutoff);
+        swept += searchOffers.sweepExpiredPicks(cutoff);
         if (swept > 0) {
-            log.info("TTL-джоба: закрыто повисших подтверждений: {}", swept);
+            log.info("TTL-джоба: закрыто повисших подтверждений/выборов: {}", swept);
         }
         return swept;
     }

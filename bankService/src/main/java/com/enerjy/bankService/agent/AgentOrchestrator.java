@@ -32,6 +32,10 @@ import com.enerjy.bankService.agent.cache.NluCache;
 import com.enerjy.bankService.agent.cache.NluValidator;
 import com.enerjy.bankService.agent.nlu.NluExtractor;
 import com.enerjy.bankService.agent.nlu.NluNormalizer;
+import com.enerjy.bankService.agent.search.SearchHit;
+import com.enerjy.bankService.agent.search.SearchSource;
+import com.enerjy.bankService.agent.search.UniversalSearchService;
+import com.enerjy.bankService.bank.api.BankApiError;
 import com.enerjy.bankService.trace.FactSource;
 import com.enerjy.bankService.trace.StepStatus;
 import com.enerjy.bankService.trace.TraceService;
@@ -87,6 +91,9 @@ public class AgentOrchestrator {
     private final NluCache cache;
     private final NluValidator validator;
     private final CacheMetrics metrics;
+    private final UniversalSearchService search;
+    private final SearchOfferRepository offers;
+    private final ConfirmationProperties confirmationProps;
 
     /** Совместимый конструктор для тестов Wave 2 (без модели: intent'ы подаются hard-coded). */
     public AgentOrchestrator(BankPort bank, TraceService trace, SessionRepository sessions,
@@ -114,17 +121,32 @@ public class AgentOrchestrator {
                              NluExtractor nlu, LlmClient llm, PromptTemplates prompts,
                              NluCache cache, NluValidator validator, CacheMetrics metrics) {
         this(bank, null, null, null, trace, sessions, payments, retry, nlu, llm, prompts, cache,
-                validator, metrics);
+                validator, metrics, null, null, null);
     }
 
-    /** Конструктор Spring с новым API банка (ADR-12/ADR-13). */
-    @Autowired
+    /** Совместимость со старыми тестами ADR-12/13: без нечёткого поиска (ADR-17). */
     public AgentOrchestrator(BankPort bank, BankApiPort bankApi, BankApiProperties bankApiProps,
                              DocumentRepository documents, TraceService trace,
                              SessionRepository sessions, PaymentRepository payments,
                              RetryProperties retry, NluExtractor nlu, LlmClient llm,
                              PromptTemplates prompts, NluCache cache, NluValidator validator,
                              CacheMetrics metrics) {
+        this(bank, bankApi, bankApiProps, documents, trace, sessions, payments, retry, nlu, llm,
+                prompts, cache, validator, metrics, null, null, null);
+    }
+
+    /**
+     * Полный конструктор Spring с новым API банка (ADR-12/ADR-13) и нечётким поиском
+     * (ADR-17, Этап 3): UniversalSearchService + SearchOfferRepository + TTL выбора.
+     */
+    @Autowired
+    public AgentOrchestrator(BankPort bank, BankApiPort bankApi, BankApiProperties bankApiProps,
+                             DocumentRepository documents, TraceService trace,
+                             SessionRepository sessions, PaymentRepository payments,
+                             RetryProperties retry, NluExtractor nlu, LlmClient llm,
+                             PromptTemplates prompts, NluCache cache, NluValidator validator,
+                             CacheMetrics metrics, UniversalSearchService search,
+                             SearchOfferRepository offers, ConfirmationProperties confirmationProps) {
         this.bank = bank;
         this.bankApi = bankApi;
         this.bankApiProps = bankApiProps;
@@ -139,6 +161,9 @@ public class AgentOrchestrator {
         this.cache = cache;
         this.validator = validator;
         this.metrics = metrics;
+        this.search = search;
+        this.offers = offers;
+        this.confirmationProps = confirmationProps;
         this.explainer = new Explainer(trace, llm, prompts);
         this.forecast = new ForecastCalculator(bank);
     }
@@ -154,6 +179,14 @@ public class AgentOrchestrator {
      * @return текст ответа агенту.
      */
     public String handle(String channel, String externalChatId, IntentRequest request) {
+        return handleReply(channel, externalChatId, request).text();
+    }
+
+    /**
+     * Обработать готовый IntentRequest со структурированным ответом (ADR-17):
+     * текст + кнопки (канал рендерит сам, ADR-5).
+     */
+    public AgentReply handleReply(String channel, String externalChatId, IntentRequest request) {
         UUID sessionId = sessions.getOrCreate(channel, externalChatId);
         long userMessageId = sessions.addMessage(sessionId, "user", request.rawText(), null);
         return dispatch(sessionId, request, userMessageId);
@@ -164,10 +197,41 @@ public class AgentOrchestrator {
      * затем детерминированный автомат. Вызывается из AgentMessageHandler.
      */
     public String handleText(String channel, String externalChatId, String text) {
+        return handleTextReply(channel, externalChatId, text).text();
+    }
+
+    /**
+     * Обработать СВОБОДНЫЙ ТЕКСТ со структурированным ответом (ADR-17).
+     * Детерминированный bypass: когда сессия ждёт выбор из кнопок поиска
+     * ({@code pending_step = search.pick:<batchId>}), текст пользователя сначала
+     * сверяется с предложенными вариантами (номер или название) — без модели;
+     * мимо вариантов идёт обычный NLU-путь.
+     */
+    public AgentReply handleTextReply(String channel, String externalChatId, String text) {
         UUID sessionId = sessions.getOrCreate(channel, externalChatId);
         long userMessageId = sessions.addMessage(sessionId, "user", text, null);
+        AgentReply picked = resolvePendingPick(sessionId, text, userMessageId);
+        if (picked != null) {
+            return dispatch(sessionId,
+                    new IntentRequest(Intent.FIND_ANYTHING, Map.of(), 1.0, text), userMessageId, picked);
+        }
         IntentRequest request = classify(sessionId, userMessageId, text, externalChatId);
         return dispatch(sessionId, request, userMessageId);
+    }
+
+    /**
+     * Обработать callback-выбор из кнопок поиска (ADR-17): payload
+     * {@code search.pick:<batchId>:<seq>} — путь веб-канала (/messages/callback).
+     */
+    public AgentReply handlePickCallback(String channel, String externalChatId, String payload) {
+        UUID sessionId = sessions.getOrCreate(channel, externalChatId);
+        long userMessageId = sessions.addMessage(sessionId, "user", payload, null);
+        String[] parts = payload.split(":");
+        UUID batchId = parts.length >= 2 ? parseUuidOrNull(parts[1]) : null;
+        int seq = parts.length >= 3 ? parseSeq(parts[2]) : -1;
+        AgentReply reply = onPick(sessionId, batchId, seq, userMessageId);
+        sessions.addMessage(sessionId, "agent", reply.text(), null);
+        return reply;
     }
 
     /**
@@ -255,8 +319,15 @@ public class AgentOrchestrator {
             trace.recordEvidence("intent", result.request().intent().name(),
                     FactSource.LLM_INFERENCE, "llm:nlu");
             for (Map.Entry<String, String> e : result.request().slots().entrySet()) {
-                trace.recordEvidence("slot." + e.getKey(), e.getValue(),
-                        FactSource.USER_INPUT, messageOrigin(userMessageId));
+                // ADR-17: варианты написания — вывод модели (LLM_INFERENCE), а не слова
+                // пользователя; остальные слоты берутся из текста (USER_INPUT).
+                if (isModelInferenceSlot(e.getKey())) {
+                    trace.recordEvidence("slot." + e.getKey(), e.getValue(),
+                            FactSource.LLM_INFERENCE, "llm:nlu");
+                } else {
+                    trace.recordEvidence("slot." + e.getKey(), e.getValue(),
+                            FactSource.USER_INPUT, messageOrigin(userMessageId));
+                }
             }
             trace.recordEvidence("nlu.confidence",
                     String.valueOf(result.request().confidence()), FactSource.LLM_INFERENCE, "llm:nlu");
@@ -295,8 +366,15 @@ public class AgentOrchestrator {
         trace.recordEvidence("intent", cached.intent().name(),
                 FactSource.CACHE_HIT, "cache:" + cached.level());
         for (Map.Entry<String, String> e : cached.slots().entrySet()) {
-            trace.recordEvidence("slot." + e.getKey(), e.getValue(),
-                    FactSource.USER_INPUT, messageOrigin(userMessageId));
+            if (isModelInferenceSlot(e.getKey())) {
+                // ADR-17: варианты едут вместе с кэшированным IntentRequest — вывод
+                // модели, переиспользованный кэшем (origin — запись кэша).
+                trace.recordEvidence("slot." + e.getKey(), e.getValue(),
+                        FactSource.LLM_INFERENCE, "cache:" + cached.level());
+            } else {
+                trace.recordEvidence("slot." + e.getKey(), e.getValue(),
+                        FactSource.USER_INPUT, messageOrigin(userMessageId));
+            }
         }
         trace.recordEvidence("nlu.confidence", "1.0", FactSource.CACHE_HIT, "cache:" + cached.level());
         trace.finishStep(step, StepStatus.DONE);
@@ -328,36 +406,55 @@ public class AgentOrchestrator {
         return cache == null || cache.isValidatorEnabled();
     }
 
+    /**
+     * Слоты, значение которых — вывод модели, а не дословный фрагмент текста
+     * пользователя (ADR-17): searchVariants придумывает НЕ данные, а варианты
+     * написания — помечаются LLM_INFERENCE, чтобы «почему?» показывал это честно.
+     */
+    private static boolean isModelInferenceSlot(String slot) {
+        return "searchVariants".equals(slot);
+    }
+
     /** Детерминированный автомат поверх готового intent (общий для handle/handleText). */
-    private String dispatch(UUID sessionId, IntentRequest request, long userMessageId) {
-        String reply;
+    private AgentReply dispatch(UUID sessionId, IntentRequest request, long userMessageId) {
+        AgentReply reply;
         try {
             reply = switch (request.intent()) {
-                case SEARCH_TXNS -> onSearch(sessionId, request);
-                case CREATE_PAYMENT -> onCreatePayment(sessionId, request, userMessageId);
-                case CONFIRM_PAYMENT -> onConfirmPayment(sessionId, request, userMessageId);
-                case CANCEL_PAYMENT -> onCancelPayment(sessionId, userMessageId);
-                case FORECAST -> onForecast(sessionId, request);
-                case BALANCE -> onBalance(sessionId, request);
-                case LIST_COUNTERPARTIES -> onCounterparties(sessionId, request);
-                case LIST_DOCUMENTS -> onDocuments(sessionId, request);
-                case DOCUMENT_STATUS -> onDocumentStatus(sessionId, request);
-                case CREATE_DOCUMENT -> onCreateDocument(sessionId, request, userMessageId);
-                case AMBIGUOUS -> onAmbiguous(sessionId, request.slots());
-                case EXPLAIN -> onExplain(sessionId);
-                case SMALL_TALK -> "Здравствуйте! Я помогаю предпринимателю: баланс, контрагенты, "
+                case SEARCH_TXNS -> AgentReply.text(onSearch(sessionId, request));
+                case CREATE_PAYMENT -> AgentReply.text(onCreatePayment(sessionId, request, userMessageId));
+                case CONFIRM_PAYMENT -> AgentReply.text(onConfirmPayment(sessionId, request, userMessageId));
+                case CANCEL_PAYMENT -> AgentReply.text(onCancelPayment(sessionId, userMessageId));
+                case FORECAST -> AgentReply.text(onForecast(sessionId, request));
+                case BALANCE -> AgentReply.text(onBalance(sessionId, request));
+                case LIST_COUNTERPARTIES -> AgentReply.text(onCounterparties(sessionId, request));
+                case LIST_DOCUMENTS -> AgentReply.text(onDocuments(sessionId, request));
+                case DOCUMENT_STATUS -> AgentReply.text(onDocumentStatus(sessionId, request));
+                case CREATE_DOCUMENT -> AgentReply.text(onCreateDocument(sessionId, request, userMessageId));
+                case FIND_ANYTHING -> onFindAnything(sessionId, request, userMessageId);
+                case AMBIGUOUS -> AgentReply.text(onAmbiguous(sessionId, request.slots()));
+                case EXPLAIN -> AgentReply.text(onExplain(sessionId));
+                case SMALL_TALK -> AgentReply.text(
+                        "Здравствуйте! Я помогаю предпринимателю: баланс, контрагенты, "
                         + "платёжные документы и их статусы, создание документа по контрагенту. "
-                        + "Есть и старые функции: поиск транзакций и прогноз. Что нужно?";
-                case OUT_OF_SCOPE -> "Это вне моих возможностей. Могу: показать баланс, "
+                        + "Есть и старые функции: поиск транзакций и прогноз. Что нужно?");
+                case OUT_OF_SCOPE -> AgentReply.text(
+                        "Это вне моих возможностей. Могу: показать баланс, "
                         + "справочник контрагентов, документы и их статусы, подготовить и подписать "
-                        + "платёжный документ, а также найти транзакции и построить прогноз.";
+                        + "платёжный документ, а также найти транзакции и построить прогноз.");
             };
         } catch (Exception e) {
             log.error("Сбой оркестратора на intent {}", request.intent(), e);
-            reply = "Внутренняя ошибка агента, попробуйте ещё раз.";
+            reply = AgentReply.text("Внутренняя ошибка агента, попробуйте ещё раз.");
         }
-        sessions.addMessage(sessionId, "agent", reply, null);
+        sessions.addMessage(sessionId, "agent", reply.text(), null);
         return reply;
+    }
+
+    /** dispatch с уже готовым ответом (bypass пути): ответ тоже попадает в историю. */
+    private AgentReply dispatch(UUID sessionId, IntentRequest request, long userMessageId,
+                                AgentReply readyReply) {
+        sessions.addMessage(sessionId, "agent", readyReply.text(), null);
+        return readyReply;
     }
 
     // ==================== поиск транзакций ====================
@@ -427,6 +524,350 @@ public class AgentOrchestrator {
             sb.append("… и ещё ").append(payload.totalElements() - payload.items().size()).append(" шт.");
         }
         return sb.toString();
+    }
+
+    // ==================== нечёткий поиск (ADR-17, Этап 3) ====================
+
+    /** Лимит кнопок выбора (ADR-17): 2–8 показываем, больше — «…и ещё N». */
+    static final int PICK_BUTTON_LIMIT = 8;
+
+    /**
+     * FIND_ANYTHING (ADR-17): по каждому варианту написания — поиск (Этап 2),
+     * дедупликация совпадений. Ровно одно → ответ сразу (FactSource: API_FACT,
+     * origin api_call:<op>:<id>); 2–8 → нумерованный список + кнопки +
+     * {@code pending_step search.pick:<batchId>}; >8 → первые 8 + «…и ещё N»;
+     * 0 → честное «не нашёл» + подсказка. Модель поиск не вызывает (инвариант 2):
+     * она лишь дала варианты написания из текста пользователя (ADR-16).
+     */
+    private AgentReply onFindAnything(UUID sessionId, IntentRequest request, long userMessageId) {
+        long step = trace.startStep(sessionId, Intent.FIND_ANYTHING.name(), "search.universal");
+        try (TraceService.StepScope scope = trace.openStep(step)) {
+            if (search == null) {
+                trace.finishStep(step, StepStatus.FAILED_FATAL);
+                sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                        Intent.FIND_ANYTHING.name(), null, null);
+                return AgentReply.text("Поиск не подключён в этой конфигурации — данные не выдумываю.");
+            }
+
+            List<String> variants = searchVariants(request);
+            trace.recordEvidence("search.variants", String.join(" | ", variants),
+                    request.slots().containsKey("searchVariants")
+                            || request.slots().containsKey("searchQuery")
+                            ? FactSource.LLM_INFERENCE : FactSource.USER_INPUT,
+                    request.slots().containsKey("searchVariants")
+                            || request.slots().containsKey("searchQuery")
+                            ? "llm:nlu" : messageOrigin(userMessageId));
+
+            // Поиск по каждому варианту, дедупликация по (source, entityType, id).
+            Map<String, SearchHit> merged = new LinkedHashMap<>();
+            BankApiError lastError = null;
+            for (String variant : variants) {
+                UniversalSearchService.SearchResult result = searchVariant(variant);
+                if (result.error() != null) {
+                    lastError = result.error();
+                }
+                for (SearchHit hit : result.hits()) {
+                    if (merged.putIfAbsent(hit.dedupKey(), hit) == null) {
+                        String origin = hit.source() == SearchSource.BANK
+                                ? apiOrigin(BankApiPort.OP_UNIVERSAL_SEARCH)
+                                : "local:" + hit.entityType() + ":" + hit.id();
+                        trace.recordEvidence("search.hit",
+                                hit.entityType() + ":" + hit.id() + " «" + hit.title() + "»",
+                                FactSource.API_FACT, origin);
+                    }
+                }
+            }
+
+            List<SearchHit> hits = new ArrayList<>(merged.values());
+            if (hits.isEmpty()) {
+                if (lastError != null) {
+                    // Банк не ответил и локальных находок нет — честный отказ.
+                    trace.finishStep(step, StepStatus.FAILED_FATAL);
+                    sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                            Intent.FIND_ANYTHING.name(),
+                            "Банк не ответил на поиск: " + lastError.message(), null);
+                    return AgentReply.text("«Банк» не ответил на поиск по запросу «"
+                            + variants.get(0) + "» (даже после повторной попытки): "
+                            + lastError.message() + ". Данные не выдумываю — попробуйте позже.");
+                }
+                trace.finishStep(step, StepStatus.EMPTY);
+                sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                        Intent.FIND_ANYTHING.name(),
+                        "Ничего не нашлось — уточните запрос.", null);
+                return AgentReply.text("По запросу «" + variants.get(0) + "» ничего не нашлось "
+                        + "ни среди контрагентов, ни среди документов, ни среди платежей. "
+                        + "Это честный пустой ответ, выдумывать нечего. Подсказки: попробуйте "
+                        + "другое написание, назовите номер документа/счёта или УНП.");
+            }
+
+            if (hits.size() == 1) {
+                SearchHit hit = hits.get(0);
+                trace.finishStep(step, StepStatus.DONE);
+                sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                        Intent.FIND_ANYTHING.name(), null, null);
+                return AgentReply.text(describeHit(hit));
+            }
+
+            // Несколько совпадений: пакет выбора + кнопки (лимит ADR-17).
+            int extra = hits.size() - PICK_BUTTON_LIMIT;
+            List<SearchHit> shown = hits.subList(0, Math.min(hits.size(), PICK_BUTTON_LIMIT));
+            UUID batchId = offers.insertBatch(sessionId, hits);
+            trace.recordEvidence("search.offered", String.valueOf(shown.size())
+                            + " из " + hits.size() + ", batch " + batchId,
+                    FactSource.API_FACT, "rule:search.pick");
+
+            StringBuilder text = new StringBuilder("Нашёл ").append(hits.size())
+                    .append(" совпадений по запросу «").append(variants.get(0)).append("»:\n");
+            for (int i = 0; i < shown.size(); i++) {
+                text.append(i + 1).append(". ").append(shown.get(i).title())
+                        .append(" — ").append(entityTypeLabel(shown.get(i).entityType())).append("\n");
+            }
+            if (extra > 0) {
+                text.append("… и ещё ").append(extra).append(" — уточните запрос.\n");
+            }
+            text.append("Выберите нужное (кнопкой, номером или названием).");
+
+            trace.finishStep(step, StepStatus.DONE);
+            sessions.update(sessionId, SessionState.AWAITING_CLARIFICATION,
+                    Intent.FIND_ANYTHING.name(), text.toString().strip(),
+                    "search.pick:" + batchId);
+            List<AgentReply.Button> buttons = new ArrayList<>();
+            for (int i = 0; i < shown.size(); i++) {
+                buttons.add(new AgentReply.Button("pick-" + (i + 1), shown.get(i).title(),
+                        "search.pick:" + batchId + ":" + (i + 1)));
+            }
+            return new AgentReply(text.toString().strip(), buttons);
+        }
+    }
+
+    /**
+     * Поиск по одному варианту с честным ретраем: 5xx от «банка» повторяется
+     * один раз (как в {@code callApiWithRetry}), локальный поиск при этом
+     * сохраняется — результат сервиса уже мержит обе стороны (Этап 2).
+     */
+    private UniversalSearchService.SearchResult searchVariant(String variant) {
+        UniversalSearchService.SearchResult first = search.search(variant);
+        if (first.bankOk() || first.error() == null || first.error().httpStatus() < 500) {
+            return first;
+        }
+        sleepBackoff();
+        UniversalSearchService.SearchResult second = search.search(variant);
+        return second.bankOk() ? second : first;
+    }
+
+    /**
+     * Варианты написания: слот searchQuery + searchVariants (вывод модели,
+     * ADR-16 — только из текста пользователя). Без модели/без вариантов —
+     * честный фолбэк: один прямой поиск по сырому тексту.
+     */
+    private List<String> searchVariants(IntentRequest request) {
+        List<String> variants = new ArrayList<>();
+        String query = firstSlot(request, "searchQuery", "query");
+        if (query != null) {
+            variants.add(query);
+        }
+        String raw = request.slots().get("searchVariants");
+        if (raw != null && !raw.isBlank()) {
+            for (String variant : raw.split("\n")) {
+                String trimmed = variant.trim();
+                if (!trimmed.isEmpty()) {
+                    variants.add(trimmed);
+                }
+            }
+        }
+        if (variants.isEmpty() && request.rawText() != null && !request.rawText().isBlank()) {
+            variants.add(request.rawText().trim());
+        }
+        // Дедупликация вариантов без учёта регистра (fold).
+        Map<String, String> unique = new LinkedHashMap<>();
+        for (String variant : variants) {
+            if (variant.length() > 256) {
+                variant = variant.substring(0, 256);
+            }
+            unique.putIfAbsent(foldKey(variant), variant);
+        }
+        return List.copyOf(unique.values());
+    }
+
+    /** Ключ дедупликации: нижний регистр, без пробелов и пунктуации. */
+    private static String foldKey(String value) {
+        return value.toLowerCase(Locale.ROOT).replaceAll("[\\s«»\"'.,()\\[\\]]+", "");
+    }
+
+    /** Русское название типа находки для списка выбора. */
+    private static String entityTypeLabel(String entityType) {
+        return switch (entityType) {
+            case "DOCUMENT" -> "документ";
+            case "DOCUMENT_DRAFT" -> "черновик документа";
+            case "PAYMENT_DRAFT" -> "черновик платежа";
+            case "COUNTERPARTY" -> "контрагент";
+            case "CLIENT" -> "клиент";
+            case "ACCOUNT" -> "счёт";
+            default -> entityType.toLowerCase(Locale.ROOT);
+        };
+    }
+
+    /**
+     * Ответ по единственной находке (и по выбранной из кнопок) — реквизиты
+     * ТОЛЬКО из полей находки (API/локальная БД), ничего не додумываем:
+     * документ → статус, контрагент → реквизиты, платёж/драфт → статус.
+     */
+    private static String describeHit(SearchHit hit) {
+        Map<String, String> f = hit.fields();
+        String status = f.get("status");
+        String amount = f.get("amount");
+        String unp = f.get("counterpartyUnp") != null ? f.get("counterpartyUnp") : f.get("unp");
+        String recipient = f.get("recipient") != null ? f.get("recipient") : f.get("counterparty");
+        return switch (hit.entityType()) {
+            case "DOCUMENT", "DOCUMENT_DRAFT" -> "Документ № "
+                    + orElse(f.get("docNumber"), hit.title())
+                    + (f.get("date") != null ? " от " + f.get("date") : "")
+                    + ": статус «" + orElse(status, "неизвестен") + "»"
+                    + (amount != null ? ", сумма " + amount : "")
+                    + (recipient != null ? ", контрагент " + recipient : "")
+                    + (unp != null ? " (УНП " + unp + ")" : "")
+                    + (f.get("purpose") != null ? ", назначение: " + f.get("purpose") : "") + ".";
+            case "PAYMENT_DRAFT" -> "Черновик платежа: получатель "
+                    + orElse(hit.title(), "—")
+                    + (unp != null ? " (УНП " + unp + ")" : "")
+                    + ": статус «" + orElse(status, "неизвестен") + "»"
+                    + (amount != null ? ", сумма " + amount : "")
+                    + (f.get("account") != null ? ", счёт " + f.get("account") : "")
+                    + (f.get("purpose") != null ? ", назначение: " + f.get("purpose") : "") + ".";
+            case "COUNTERPARTY" -> "Контрагент «" + hit.title() + "»: УНП "
+                    + orElse(unp, "не указан")
+                    + (f.get("account") != null ? ", счёт " + f.get("account") : "")
+                    + (f.get("bank") != null ? ", банк " + f.get("bank") : "")
+                    + (f.get("bic") != null ? " (БИК " + f.get("bic") + ")" : "") + ".";
+            case "CLIENT" -> "Клиент «" + hit.title() + "»: УНП " + orElse(unp, "не указан") + ".";
+            case "ACCOUNT" -> "Счёт " + hit.id()
+                    + (f.get("currency") != null ? ", валюта " + f.get("currency") : "")
+                    + (f.get("balance") != null ? ", баланс " + f.get("balance") : "")
+                    + (f.get("clientId") != null ? ", клиент id " + f.get("clientId") : "") + ".";
+            default -> hit.title() + (f.isEmpty() ? "" : ": " + f) + ".";
+        };
+    }
+
+    private static String orElse(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value;
+    }
+
+    // ==================== выбор из кнопок поиска (ADR-17) ====================
+
+    /**
+     * Детерминированный bypass (reply-путь): пока {@code pending_step =
+     * search.pick:<batchId>}, текст пользователя, совпавший с номером или
+     * названием предложенного варианта, выбирает его без вызова модели.
+     * @return null, если текст не похож на выбор — идёт обычный NLU-путь.
+     */
+    private AgentReply resolvePendingPick(UUID sessionId, String text, long userMessageId) {
+        String pendingStep = sessions.find(sessionId)
+                .map(SessionRepository.SessionSnapshot::pendingStep).orElse(null);
+        if (pendingStep == null || !pendingStep.startsWith("search.pick:")) {
+            return null;
+        }
+        UUID batchId = parseUuidOrNull(pendingStep.substring("search.pick:".length()));
+        if (batchId == null) {
+            return null;
+        }
+        String choice = text == null ? "" : text.trim();
+        if (choice.isEmpty()) {
+            return null;
+        }
+        int seq = -1;
+        if (choice.matches("\\d{1,2}")) {
+            int number = Integer.parseInt(choice);
+            if (number >= 1 && number <= PICK_BUTTON_LIMIT) {
+                seq = number;
+            }
+        } else {
+            List<SearchHit> batch = offers.findBatch(batchId);
+            String folded = foldKey(choice);
+            for (int i = 0; i < batch.size(); i++) {
+                if (foldKey(batch.get(i).title()).equals(folded)) {
+                    seq = i + 1;
+                    break;
+                }
+            }
+        }
+        if (seq < 1) {
+            return null; // не выбор — пусть NLU разбирает дальше
+        }
+        return onPick(sessionId, batchId, seq, userMessageId);
+    }
+
+    /**
+     * Выбор из кнопок поиска: сессия возвращается в сценарий с выбранной
+     * сущностью (документ → статус, контрагент → реквизиты, платёж/драфт →
+     * статус). TTL выбора — обычный механизм подтверждений (ADR-6): истёкший
+     * пакет → сессия сбрасывается, честное сообщение. Выбор пишется в
+     * trace_evidence (USER_INPUT).
+     */
+    private AgentReply onPick(UUID sessionId, UUID batchId, int seq, long userMessageId) {
+        long step = trace.startStep(sessionId, Intent.FIND_ANYTHING.name(), "search.pick");
+        try (TraceService.StepScope scope = trace.openStep(step)) {
+            if (batchId == null || seq < 1) {
+                trace.finishStep(step, StepStatus.SKIPPED_NEEDS_INPUT);
+                sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                        Intent.FIND_ANYTHING.name(), null, null);
+                return AgentReply.text("Выбор не распознан — повторите поиск и выберите вариант.");
+            }
+            Instant created = offers.batchCreatedAt(batchId);
+            if (created == null) {
+                trace.finishStep(step, StepStatus.SKIPPED_NEEDS_INPUT);
+                sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                        Intent.FIND_ANYTHING.name(), null, null);
+                return AgentReply.text("Предложение поиска больше не доступно — повторите запрос.");
+            }
+            if (created.isBefore(Instant.now().minus(pickTtl()))) {
+                trace.finishStep(step, StepStatus.DONE);
+                trace.recordEvidence("search.pickExpired", "batch " + batchId,
+                        FactSource.USER_INPUT, messageOrigin(userMessageId));
+                sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                        Intent.FIND_ANYTHING.name(), null, null);
+                return AgentReply.text("Время на выбор истекло, сессия сброшена. "
+                        + "Повторите запрос — найду заново.");
+            }
+            Optional<SearchHit> chosen = offers.findOffer(batchId, seq);
+            if (chosen.isEmpty()) {
+                trace.finishStep(step, StepStatus.SKIPPED_NEEDS_INPUT);
+                sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                        Intent.FIND_ANYTHING.name(), null, null);
+                return AgentReply.text("Такого варианта в предложении нет — повторите запрос.");
+            }
+            SearchHit hit = chosen.get();
+            trace.recordEvidence("search.picked",
+                    "seq " + seq + " → " + hit.entityType() + ":" + hit.id() + " «" + hit.title() + "»",
+                    FactSource.USER_INPUT, messageOrigin(userMessageId));
+            trace.recordEvidence("search.hit",
+                    hit.entityType() + ":" + hit.id() + " «" + hit.title() + "»",
+                    FactSource.API_FACT, "search_offer:" + batchId + ":" + seq);
+            trace.finishStep(step, StepStatus.DONE);
+            sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                    Intent.FIND_ANYTHING.name(), null, null);
+            return AgentReply.text(describeHit(hit));
+        }
+    }
+
+    /** TTL выбора из кнопок — тот же конфиг, что у подтверждений (ADR-6/ADR-17). */
+    private Duration pickTtl() {
+        return confirmationProps == null ? Duration.ofMinutes(5) : confirmationProps.getTtl();
+    }
+
+    private static UUID parseUuidOrNull(String raw) {
+        try {
+            return UUID.fromString(raw == null ? "" : raw.trim());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static int parseSeq(String raw) {
+        try {
+            return Integer.parseInt(raw == null ? "" : raw.trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     // ==================== подготовка платежа ====================

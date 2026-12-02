@@ -5,10 +5,12 @@ package com.enerjy.bankService.agent;
  *
  * <p>Новый API архива (ADR-12): BALANCE, LIST_COUNTERPARTIES, LIST_DOCUMENTS,
  * DOCUMENT_STATUS, CREATE_DOCUMENT. Старые SEARCH_TXNS/CREATE_PAYMENT/FORECAST
- * сохранены для регрессии.</p>
+ * сохранены для регрессии. Нечёткий поиск по неполному запросу — FIND_ANYTHING
+ * (ADR-17): только поиск, read-only, ничего не создаёт и не подписывает.</p>
  */
 public enum Intent {
     SEARCH_TXNS,
+    FIND_ANYTHING,
     CREATE_PAYMENT,
     CONFIRM_PAYMENT,
     CANCEL_PAYMENT,
