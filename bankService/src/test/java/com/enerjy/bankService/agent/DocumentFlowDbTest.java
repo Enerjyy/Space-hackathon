@@ -234,7 +234,7 @@ class DocumentFlowDbTest extends EmbeddedPostgresBase {
         // TTL-джоба: отрицательный TTL сдвигает cutoff в будущее (без sleep).
         ConfirmationProperties props = new ConfirmationProperties();
         props.setTtl(Duration.ofMillis(-1000));
-        int swept = new ConfirmationSweepJob(payments, documents, props)
+        int swept = new ConfirmationSweepJob(payments, documents, new SearchOfferRepository(jdbc), props)
                 .sweepExpiredConfirmations();
 
         assertTrue(swept >= 1, "подтверждение закрыто TTL-джобой");
@@ -347,7 +347,7 @@ class DocumentFlowDbTest extends EmbeddedPostgresBase {
         long ttlBankId = bankDocumentId(ttlChat);
         ConfirmationProperties ttlProps = new ConfirmationProperties();
         ttlProps.setTtl(Duration.ofMillis(-1000));
-        assertTrue(new ConfirmationSweepJob(payments, documents, ttlProps)
+        assertTrue(new ConfirmationSweepJob(payments, documents, new SearchOfferRepository(jdbc), ttlProps)
                 .sweepExpiredConfirmations() >= 1);
         assertEquals("CANCELLED", draftStatus(ttlChat));
         assertEquals("SILENT_TIMEOUT", confirmationState(ttlChat));
