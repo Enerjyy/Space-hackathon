@@ -1,0 +1,699 @@
+{
+  "balances" : [ {
+    "clientId" : 2000000100,
+    "accountNumber" : "BY02BPSB30121000000000000000",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "18.00"
+  }, {
+    "clientId" : 2000000100,
+    "accountNumber" : "BY02BPSB30121000000000000001",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "18.00"
+  }, {
+    "clientId" : 2000000101,
+    "accountNumber" : "BY02BPSB30121000000000000010",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "95.00"
+  }, {
+    "clientId" : 2000000102,
+    "accountNumber" : "BY02BPSB30121000000000000020",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "110.00"
+  }, {
+    "clientId" : 2000000103,
+    "accountNumber" : "BY02BPSB30121000000000000030",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "1250000.00"
+  }, {
+    "clientId" : 2000000104,
+    "accountNumber" : "BY02BPSB30121000000000000040",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "273362.55"
+  }, {
+    "clientId" : 2000000105,
+    "accountNumber" : "BY02BPSB30121000000000000050",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "57815.35"
+  }, {
+    "clientId" : 2000000105,
+    "accountNumber" : "BY02BPSB30121000000000000051",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "213330.52"
+  }, {
+    "clientId" : 2000000106,
+    "accountNumber" : "BY02BPSB30121000000000000060",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "287678.93"
+  }, {
+    "clientId" : 2000000107,
+    "accountNumber" : "BY02BPSB30121000000000000070",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "130817.79"
+  }, {
+    "clientId" : 2000000108,
+    "accountNumber" : "BY02BPSB30121000000000000080",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "317464.03"
+  }, {
+    "clientId" : 2000000109,
+    "accountNumber" : "BY02BPSB30121000000000000090",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "398827.11"
+  }, {
+    "clientId" : 2000000110,
+    "accountNumber" : "BY02BPSB30121000000000000100",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "368437.22"
+  }, {
+    "clientId" : 2000000110,
+    "accountNumber" : "BY02BPSB30121000000000000101",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "436934.89"
+  }, {
+    "clientId" : 2000000111,
+    "accountNumber" : "BY02BPSB30121000000000000110",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "488746.81"
+  }, {
+    "clientId" : 2000000112,
+    "accountNumber" : "BY02BPSB30121000000000000120",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "349067.97"
+  }, {
+    "clientId" : 2000000113,
+    "accountNumber" : "BY02BPSB30121000000000000130",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "79157.02"
+  }, {
+    "clientId" : 2000000114,
+    "accountNumber" : "BY02BPSB30121000000000000140",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "91975.70"
+  }, {
+    "clientId" : 2000000115,
+    "accountNumber" : "BY02BPSB30121000000000000150",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "498429.23"
+  }, {
+    "clientId" : 2000000115,
+    "accountNumber" : "BY02BPSB30121000000000000151",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "398037.53"
+  }, {
+    "clientId" : 2000000116,
+    "accountNumber" : "BY02BPSB30121000000000000160",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "261128.46"
+  }, {
+    "clientId" : 2000000117,
+    "accountNumber" : "BY02BPSB30121000000000000170",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "248050.38"
+  }, {
+    "clientId" : 2000000118,
+    "accountNumber" : "BY02BPSB30121000000000000180",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "378735.04"
+  }, {
+    "clientId" : 2000000119,
+    "accountNumber" : "BY02BPSB30121000000000000190",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "44832.92"
+  }, {
+    "clientId" : 2000000120,
+    "accountNumber" : "BY02BPSB30121000000000000200",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "25832.47"
+  }, {
+    "clientId" : 2000000120,
+    "accountNumber" : "BY02BPSB30121000000000000201",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "243143.81"
+  }, {
+    "clientId" : 2000000121,
+    "accountNumber" : "BY02BPSB30121000000000000210",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "2745.90"
+  }, {
+    "clientId" : 2000000122,
+    "accountNumber" : "BY02BPSB30121000000000000220",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "167226.60"
+  }, {
+    "clientId" : 2000000123,
+    "accountNumber" : "BY02BPSB30121000000000000230",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "9703.69"
+  }, {
+    "clientId" : 2000000124,
+    "accountNumber" : "BY02BPSB30121000000000000240",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "337302.99"
+  }, {
+    "clientId" : 2000000125,
+    "accountNumber" : "BY02BPSB30121000000000000250",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "207711.49"
+  }, {
+    "clientId" : 2000000125,
+    "accountNumber" : "BY02BPSB30121000000000000251",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "406634.16"
+  }, {
+    "clientId" : 2000000126,
+    "accountNumber" : "BY02BPSB30121000000000000260",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "344125.33"
+  }, {
+    "clientId" : 2000000127,
+    "accountNumber" : "BY02BPSB30121000000000000270",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "213601.12"
+  }, {
+    "clientId" : 2000000128,
+    "accountNumber" : "BY02BPSB30121000000000000280",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "266614.89"
+  }, {
+    "clientId" : 2000000129,
+    "accountNumber" : "BY02BPSB30121000000000000290",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "229695.20"
+  }, {
+    "clientId" : 2000000130,
+    "accountNumber" : "BY02BPSB30121000000000000300",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "27277.17"
+  }, {
+    "clientId" : 2000000130,
+    "accountNumber" : "BY02BPSB30121000000000000301",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "251914.85"
+  }, {
+    "clientId" : 2000000131,
+    "accountNumber" : "BY02BPSB30121000000000000310",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "237985.28"
+  }, {
+    "clientId" : 2000000132,
+    "accountNumber" : "BY02BPSB30121000000000000320",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "455995.33"
+  }, {
+    "clientId" : 2000000133,
+    "accountNumber" : "BY02BPSB30121000000000000330",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "67113.30"
+  }, {
+    "clientId" : 2000000134,
+    "accountNumber" : "BY02BPSB30121000000000000340",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "274424.68"
+  }, {
+    "clientId" : 2000000135,
+    "accountNumber" : "BY02BPSB30121000000000000350",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "375093.73"
+  }, {
+    "clientId" : 2000000135,
+    "accountNumber" : "BY02BPSB30121000000000000351",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "480498.70"
+  }, {
+    "clientId" : 2000000136,
+    "accountNumber" : "BY02BPSB30121000000000000360",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "327104.09"
+  }, {
+    "clientId" : 2000000137,
+    "accountNumber" : "BY02BPSB30121000000000000370",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "458237.15"
+  }, {
+    "clientId" : 2000000138,
+    "accountNumber" : "BY02BPSB30121000000000000380",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "86200.90"
+  }, {
+    "clientId" : 2000000139,
+    "accountNumber" : "BY02BPSB30121000000000000390",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "490599.23"
+  }, {
+    "clientId" : 2000000140,
+    "accountNumber" : "BY02BPSB30121000000000000400",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "496356.04"
+  }, {
+    "clientId" : 2000000140,
+    "accountNumber" : "BY02BPSB30121000000000000401",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "9693.13"
+  }, {
+    "clientId" : 2000000141,
+    "accountNumber" : "BY02BPSB30121000000000000410",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "96517.75"
+  }, {
+    "clientId" : 2000000142,
+    "accountNumber" : "BY02BPSB30121000000000000420",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "163804.35"
+  }, {
+    "clientId" : 2000000143,
+    "accountNumber" : "BY02BPSB30121000000000000430",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "424237.56"
+  }, {
+    "clientId" : 2000000144,
+    "accountNumber" : "BY02BPSB30121000000000000440",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "693.64"
+  }, {
+    "clientId" : 2000000145,
+    "accountNumber" : "BY02BPSB30121000000000000450",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "257962.91"
+  }, {
+    "clientId" : 2000000145,
+    "accountNumber" : "BY02BPSB30121000000000000451",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "221905.50"
+  }, {
+    "clientId" : 2000000146,
+    "accountNumber" : "BY02BPSB30121000000000000460",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "74386.84"
+  }, {
+    "clientId" : 2000000147,
+    "accountNumber" : "BY02BPSB30121000000000000470",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "320606.21"
+  }, {
+    "clientId" : 2000000148,
+    "accountNumber" : "BY02BPSB30121000000000000480",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "399401.83"
+  }, {
+    "clientId" : 2000000149,
+    "accountNumber" : "BY02BPSB30121000000000000490",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "359231.52"
+  }, {
+    "clientId" : 2000000150,
+    "accountNumber" : "BY02BPSB30121000000000000500",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "237255.69"
+  }, {
+    "clientId" : 2000000150,
+    "accountNumber" : "BY02BPSB30121000000000000501",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "342076.17"
+  }, {
+    "clientId" : 2000000151,
+    "accountNumber" : "BY02BPSB30121000000000000510",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "289040.98"
+  }, {
+    "clientId" : 2000000152,
+    "accountNumber" : "BY02BPSB30121000000000000520",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "389806.67"
+  }, {
+    "clientId" : 2000000153,
+    "accountNumber" : "BY02BPSB30121000000000000530",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "461531.18"
+  }, {
+    "clientId" : 2000000154,
+    "accountNumber" : "BY02BPSB30121000000000000540",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "353578.76"
+  }, {
+    "clientId" : 2000000155,
+    "accountNumber" : "BY02BPSB30121000000000000550",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "173429.19"
+  }, {
+    "clientId" : 2000000155,
+    "accountNumber" : "BY02BPSB30121000000000000551",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "324562.07"
+  }, {
+    "clientId" : 2000000156,
+    "accountNumber" : "BY02BPSB30121000000000000560",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "185366.84"
+  }, {
+    "clientId" : 2000000157,
+    "accountNumber" : "BY02BPSB30121000000000000570",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "72268.52"
+  }, {
+    "clientId" : 2000000158,
+    "accountNumber" : "BY02BPSB30121000000000000580",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "70640.35"
+  }, {
+    "clientId" : 2000000159,
+    "accountNumber" : "BY02BPSB30121000000000000590",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "888.01"
+  }, {
+    "clientId" : 2000000160,
+    "accountNumber" : "BY02BPSB30121000000000000600",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "174149.91"
+  }, {
+    "clientId" : 2000000160,
+    "accountNumber" : "BY02BPSB30121000000000000601",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "223047.19"
+  }, {
+    "clientId" : 2000000161,
+    "accountNumber" : "BY02BPSB30121000000000000610",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "204129.78"
+  }, {
+    "clientId" : 2000000162,
+    "accountNumber" : "BY02BPSB30121000000000000620",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "160155.74"
+  }, {
+    "clientId" : 2000000163,
+    "accountNumber" : "BY02BPSB30121000000000000630",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "119277.47"
+  }, {
+    "clientId" : 2000000164,
+    "accountNumber" : "BY02BPSB30121000000000000640",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "391225.62"
+  }, {
+    "clientId" : 2000000165,
+    "accountNumber" : "BY02BPSB30121000000000000650",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "431963.69"
+  }, {
+    "clientId" : 2000000165,
+    "accountNumber" : "BY02BPSB30121000000000000651",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "472532.37"
+  }, {
+    "clientId" : 2000000166,
+    "accountNumber" : "BY02BPSB30121000000000000660",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "330467.84"
+  }, {
+    "clientId" : 2000000167,
+    "accountNumber" : "BY02BPSB30121000000000000670",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "23463.98"
+  }, {
+    "clientId" : 2000000168,
+    "accountNumber" : "BY02BPSB30121000000000000680",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "238685.13"
+  }, {
+    "clientId" : 2000000169,
+    "accountNumber" : "BY02BPSB30121000000000000690",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "89115.98"
+  }, {
+    "clientId" : 2000000022,
+    "accountNumber" : "BY66BPSB30121962750139330012",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "12704.19"
+  }, {
+    "clientId" : 2000000024,
+    "accountNumber" : "BY02BPSB30124000000000000024",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "18298.19"
+  }, {
+    "clientId" : 2000000034,
+    "accountNumber" : "BY02BPSB30124000000000000034",
+    "currency" : {
+      "code" : "933",
+      "alphaCode" : "BYN"
+    },
+    "balance" : "2062.56"
+  } ]
+}

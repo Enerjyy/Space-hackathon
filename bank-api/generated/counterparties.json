@@ -1,0 +1,1354 @@
+{
+  "links" : [ {
+    "clientId" : 2000000033,
+    "counterpartyId" : "CP-151"
+  }, {
+    "clientId" : 2000000033,
+    "counterpartyId" : "CP-152"
+  }, {
+    "clientId" : 2000000100,
+    "counterpartyId" : "CP-016"
+  }, {
+    "clientId" : 2000000100,
+    "counterpartyId" : "CP-086"
+  }, {
+    "clientId" : 2000000101,
+    "counterpartyId" : "CP-017"
+  }, {
+    "clientId" : 2000000101,
+    "counterpartyId" : "CP-087"
+  }, {
+    "clientId" : 2000000102,
+    "counterpartyId" : "CP-018"
+  }, {
+    "clientId" : 2000000102,
+    "counterpartyId" : "CP-088"
+  }, {
+    "clientId" : 2000000103,
+    "counterpartyId" : "CP-019"
+  }, {
+    "clientId" : 2000000103,
+    "counterpartyId" : "CP-089"
+  }, {
+    "clientId" : 2000000104,
+    "counterpartyId" : "CP-020"
+  }, {
+    "clientId" : 2000000104,
+    "counterpartyId" : "CP-090"
+  }, {
+    "clientId" : 2000000105,
+    "counterpartyId" : "CP-021"
+  }, {
+    "clientId" : 2000000105,
+    "counterpartyId" : "CP-091"
+  }, {
+    "clientId" : 2000000106,
+    "counterpartyId" : "CP-022"
+  }, {
+    "clientId" : 2000000106,
+    "counterpartyId" : "CP-092"
+  }, {
+    "clientId" : 2000000107,
+    "counterpartyId" : "CP-023"
+  }, {
+    "clientId" : 2000000107,
+    "counterpartyId" : "CP-093"
+  }, {
+    "clientId" : 2000000108,
+    "counterpartyId" : "CP-024"
+  }, {
+    "clientId" : 2000000108,
+    "counterpartyId" : "CP-094"
+  }, {
+    "clientId" : 2000000109,
+    "counterpartyId" : "CP-025"
+  }, {
+    "clientId" : 2000000109,
+    "counterpartyId" : "CP-095"
+  }, {
+    "clientId" : 2000000110,
+    "counterpartyId" : "CP-026"
+  }, {
+    "clientId" : 2000000110,
+    "counterpartyId" : "CP-096"
+  }, {
+    "clientId" : 2000000111,
+    "counterpartyId" : "CP-027"
+  }, {
+    "clientId" : 2000000111,
+    "counterpartyId" : "CP-097"
+  }, {
+    "clientId" : 2000000112,
+    "counterpartyId" : "CP-028"
+  }, {
+    "clientId" : 2000000112,
+    "counterpartyId" : "CP-098"
+  }, {
+    "clientId" : 2000000113,
+    "counterpartyId" : "CP-029"
+  }, {
+    "clientId" : 2000000113,
+    "counterpartyId" : "CP-099"
+  }, {
+    "clientId" : 2000000114,
+    "counterpartyId" : "CP-030"
+  }, {
+    "clientId" : 2000000114,
+    "counterpartyId" : "CP-100"
+  }, {
+    "clientId" : 2000000115,
+    "counterpartyId" : "CP-031"
+  }, {
+    "clientId" : 2000000115,
+    "counterpartyId" : "CP-101"
+  }, {
+    "clientId" : 2000000116,
+    "counterpartyId" : "CP-032"
+  }, {
+    "clientId" : 2000000116,
+    "counterpartyId" : "CP-102"
+  }, {
+    "clientId" : 2000000117,
+    "counterpartyId" : "CP-033"
+  }, {
+    "clientId" : 2000000117,
+    "counterpartyId" : "CP-103"
+  }, {
+    "clientId" : 2000000118,
+    "counterpartyId" : "CP-034"
+  }, {
+    "clientId" : 2000000118,
+    "counterpartyId" : "CP-104"
+  }, {
+    "clientId" : 2000000119,
+    "counterpartyId" : "CP-035"
+  }, {
+    "clientId" : 2000000119,
+    "counterpartyId" : "CP-105"
+  }, {
+    "clientId" : 2000000120,
+    "counterpartyId" : "CP-036"
+  }, {
+    "clientId" : 2000000120,
+    "counterpartyId" : "CP-106"
+  }, {
+    "clientId" : 2000000121,
+    "counterpartyId" : "CP-037"
+  }, {
+    "clientId" : 2000000121,
+    "counterpartyId" : "CP-107"
+  }, {
+    "clientId" : 2000000122,
+    "counterpartyId" : "CP-038"
+  }, {
+    "clientId" : 2000000122,
+    "counterpartyId" : "CP-108"
+  }, {
+    "clientId" : 2000000123,
+    "counterpartyId" : "CP-039"
+  }, {
+    "clientId" : 2000000123,
+    "counterpartyId" : "CP-109"
+  }, {
+    "clientId" : 2000000124,
+    "counterpartyId" : "CP-040"
+  }, {
+    "clientId" : 2000000124,
+    "counterpartyId" : "CP-110"
+  }, {
+    "clientId" : 2000000125,
+    "counterpartyId" : "CP-041"
+  }, {
+    "clientId" : 2000000125,
+    "counterpartyId" : "CP-111"
+  }, {
+    "clientId" : 2000000126,
+    "counterpartyId" : "CP-042"
+  }, {
+    "clientId" : 2000000126,
+    "counterpartyId" : "CP-112"
+  }, {
+    "clientId" : 2000000127,
+    "counterpartyId" : "CP-043"
+  }, {
+    "clientId" : 2000000127,
+    "counterpartyId" : "CP-113"
+  }, {
+    "clientId" : 2000000128,
+    "counterpartyId" : "CP-044"
+  }, {
+    "clientId" : 2000000128,
+    "counterpartyId" : "CP-114"
+  }, {
+    "clientId" : 2000000129,
+    "counterpartyId" : "CP-045"
+  }, {
+    "clientId" : 2000000129,
+    "counterpartyId" : "CP-115"
+  }, {
+    "clientId" : 2000000130,
+    "counterpartyId" : "CP-046"
+  }, {
+    "clientId" : 2000000130,
+    "counterpartyId" : "CP-116"
+  }, {
+    "clientId" : 2000000131,
+    "counterpartyId" : "CP-047"
+  }, {
+    "clientId" : 2000000131,
+    "counterpartyId" : "CP-117"
+  }, {
+    "clientId" : 2000000132,
+    "counterpartyId" : "CP-048"
+  }, {
+    "clientId" : 2000000132,
+    "counterpartyId" : "CP-118"
+  }, {
+    "clientId" : 2000000133,
+    "counterpartyId" : "CP-049"
+  }, {
+    "clientId" : 2000000133,
+    "counterpartyId" : "CP-119"
+  }, {
+    "clientId" : 2000000134,
+    "counterpartyId" : "CP-050"
+  }, {
+    "clientId" : 2000000134,
+    "counterpartyId" : "CP-120"
+  }, {
+    "clientId" : 2000000135,
+    "counterpartyId" : "CP-051"
+  }, {
+    "clientId" : 2000000135,
+    "counterpartyId" : "CP-121"
+  }, {
+    "clientId" : 2000000136,
+    "counterpartyId" : "CP-052"
+  }, {
+    "clientId" : 2000000136,
+    "counterpartyId" : "CP-122"
+  }, {
+    "clientId" : 2000000137,
+    "counterpartyId" : "CP-053"
+  }, {
+    "clientId" : 2000000137,
+    "counterpartyId" : "CP-123"
+  }, {
+    "clientId" : 2000000138,
+    "counterpartyId" : "CP-054"
+  }, {
+    "clientId" : 2000000138,
+    "counterpartyId" : "CP-124"
+  }, {
+    "clientId" : 2000000139,
+    "counterpartyId" : "CP-055"
+  }, {
+    "clientId" : 2000000139,
+    "counterpartyId" : "CP-125"
+  }, {
+    "clientId" : 2000000140,
+    "counterpartyId" : "CP-056"
+  }, {
+    "clientId" : 2000000140,
+    "counterpartyId" : "CP-126"
+  }, {
+    "clientId" : 2000000141,
+    "counterpartyId" : "CP-057"
+  }, {
+    "clientId" : 2000000141,
+    "counterpartyId" : "CP-127"
+  }, {
+    "clientId" : 2000000142,
+    "counterpartyId" : "CP-058"
+  }, {
+    "clientId" : 2000000142,
+    "counterpartyId" : "CP-128"
+  }, {
+    "clientId" : 2000000143,
+    "counterpartyId" : "CP-059"
+  }, {
+    "clientId" : 2000000143,
+    "counterpartyId" : "CP-129"
+  }, {
+    "clientId" : 2000000144,
+    "counterpartyId" : "CP-060"
+  }, {
+    "clientId" : 2000000144,
+    "counterpartyId" : "CP-130"
+  }, {
+    "clientId" : 2000000145,
+    "counterpartyId" : "CP-061"
+  }, {
+    "clientId" : 2000000145,
+    "counterpartyId" : "CP-131"
+  }, {
+    "clientId" : 2000000146,
+    "counterpartyId" : "CP-062"
+  }, {
+    "clientId" : 2000000146,
+    "counterpartyId" : "CP-132"
+  }, {
+    "clientId" : 2000000147,
+    "counterpartyId" : "CP-063"
+  }, {
+    "clientId" : 2000000147,
+    "counterpartyId" : "CP-133"
+  }, {
+    "clientId" : 2000000148,
+    "counterpartyId" : "CP-064"
+  }, {
+    "clientId" : 2000000148,
+    "counterpartyId" : "CP-134"
+  }, {
+    "clientId" : 2000000149,
+    "counterpartyId" : "CP-065"
+  }, {
+    "clientId" : 2000000149,
+    "counterpartyId" : "CP-135"
+  }, {
+    "clientId" : 2000000150,
+    "counterpartyId" : "CP-066"
+  }, {
+    "clientId" : 2000000150,
+    "counterpartyId" : "CP-136"
+  }, {
+    "clientId" : 2000000151,
+    "counterpartyId" : "CP-067"
+  }, {
+    "clientId" : 2000000151,
+    "counterpartyId" : "CP-137"
+  }, {
+    "clientId" : 2000000152,
+    "counterpartyId" : "CP-068"
+  }, {
+    "clientId" : 2000000152,
+    "counterpartyId" : "CP-138"
+  }, {
+    "clientId" : 2000000153,
+    "counterpartyId" : "CP-069"
+  }, {
+    "clientId" : 2000000153,
+    "counterpartyId" : "CP-139"
+  }, {
+    "clientId" : 2000000154,
+    "counterpartyId" : "CP-070"
+  }, {
+    "clientId" : 2000000154,
+    "counterpartyId" : "CP-140"
+  }, {
+    "clientId" : 2000000155,
+    "counterpartyId" : "CP-071"
+  }, {
+    "clientId" : 2000000155,
+    "counterpartyId" : "CP-141"
+  }, {
+    "clientId" : 2000000156,
+    "counterpartyId" : "CP-072"
+  }, {
+    "clientId" : 2000000156,
+    "counterpartyId" : "CP-142"
+  }, {
+    "clientId" : 2000000157,
+    "counterpartyId" : "CP-073"
+  }, {
+    "clientId" : 2000000157,
+    "counterpartyId" : "CP-143"
+  }, {
+    "clientId" : 2000000158,
+    "counterpartyId" : "CP-074"
+  }, {
+    "clientId" : 2000000158,
+    "counterpartyId" : "CP-144"
+  }, {
+    "clientId" : 2000000159,
+    "counterpartyId" : "CP-075"
+  }, {
+    "clientId" : 2000000159,
+    "counterpartyId" : "CP-145"
+  }, {
+    "clientId" : 2000000160,
+    "counterpartyId" : "CP-076"
+  }, {
+    "clientId" : 2000000160,
+    "counterpartyId" : "CP-146"
+  }, {
+    "clientId" : 2000000161,
+    "counterpartyId" : "CP-077"
+  }, {
+    "clientId" : 2000000161,
+    "counterpartyId" : "CP-147"
+  }, {
+    "clientId" : 2000000162,
+    "counterpartyId" : "CP-078"
+  }, {
+    "clientId" : 2000000162,
+    "counterpartyId" : "CP-148"
+  }, {
+    "clientId" : 2000000163,
+    "counterpartyId" : "CP-079"
+  }, {
+    "clientId" : 2000000164,
+    "counterpartyId" : "CP-080"
+  }, {
+    "clientId" : 2000000165,
+    "counterpartyId" : "CP-081"
+  }, {
+    "clientId" : 2000000166,
+    "counterpartyId" : "CP-082"
+  }, {
+    "clientId" : 2000000167,
+    "counterpartyId" : "CP-083"
+  }, {
+    "clientId" : 2000000168,
+    "counterpartyId" : "CP-084"
+  }, {
+    "clientId" : 2000000169,
+    "counterpartyId" : "CP-085"
+  } ],
+  "counterparties" : [ {
+    "counterparty_id" : "CP-016",
+    "name" : "ООО Ромашка 1",
+    "unp" : "400000001",
+    "account" : "BY02BPSB30123000000000000000",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-017",
+    "name" : "ООО Лютик 2",
+    "unp" : "400000002",
+    "account" : "BY02BPSB30123000000000000001",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-018",
+    "name" : "ООО Василёк 3",
+    "unp" : "400000003",
+    "account" : "BY02BPSB30123000000000000002",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-019",
+    "name" : "ООО Клевер 4",
+    "unp" : "400000004",
+    "account" : "BY02BPSB30123000000000000003",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-020",
+    "name" : "ООО Лаванда 5",
+    "unp" : "400000005",
+    "account" : "BY02BPSB30123000000000000004",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-021",
+    "name" : "ООО Мята 6",
+    "unp" : "400000006",
+    "account" : "BY02BPSB30123000000000000005",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-022",
+    "name" : "ООО Шалфей 7",
+    "unp" : "400000007",
+    "account" : "BY02BPSB30123000000000000006",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-023",
+    "name" : "ООО Тимьян 8",
+    "unp" : "400000008",
+    "account" : "BY02BPSB30123000000000000007",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-024",
+    "name" : "ООО Папоротник 9",
+    "unp" : "400000009",
+    "account" : "BY02BPSB30123000000000000008",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-025",
+    "name" : "ООО Ива 10",
+    "unp" : "400000010",
+    "account" : "BY02BPSB30123000000000000009",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-026",
+    "name" : "ООО Клён 11",
+    "unp" : "400000011",
+    "account" : "BY02BPSB30123000000000000010",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-027",
+    "name" : "ООО Ясень 12",
+    "unp" : "400000012",
+    "account" : "BY02BPSB30123000000000000011",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-028",
+    "name" : "ООО Дуб 13",
+    "unp" : "400000013",
+    "account" : "BY02BPSB30123000000000000012",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-029",
+    "name" : "ООО Ольха 14",
+    "unp" : "400000014",
+    "account" : "BY02BPSB30123000000000000013",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-030",
+    "name" : "ООО Рябина 15",
+    "unp" : "400000015",
+    "account" : "BY02BPSB30123000000000000014",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-031",
+    "name" : "ООО Ромашка 16",
+    "unp" : "400000016",
+    "account" : "BY02BPSB30123000000000000015",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-032",
+    "name" : "ООО Лютик 17",
+    "unp" : "400000017",
+    "account" : "BY02BPSB30123000000000000016",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-033",
+    "name" : "ООО Василёк 18",
+    "unp" : "400000018",
+    "account" : "BY02BPSB30123000000000000017",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-034",
+    "name" : "ООО Клевер 19",
+    "unp" : "400000019",
+    "account" : "BY02BPSB30123000000000000018",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-035",
+    "name" : "ООО Лаванда 20",
+    "unp" : "400000020",
+    "account" : "BY02BPSB30123000000000000019",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-036",
+    "name" : "ООО Мята 21",
+    "unp" : "400000021",
+    "account" : "BY02BPSB30123000000000000020",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-037",
+    "name" : "ООО Шалфей 22",
+    "unp" : "400000022",
+    "account" : "BY02BPSB30123000000000000021",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-038",
+    "name" : "ООО Тимьян 23",
+    "unp" : "400000023",
+    "account" : "BY02BPSB30123000000000000022",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-039",
+    "name" : "ООО Папоротник 24",
+    "unp" : "400000024",
+    "account" : "BY02BPSB30123000000000000023",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-040",
+    "name" : "ООО Ива 25",
+    "unp" : "400000025",
+    "account" : "BY02BPSB30123000000000000024",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-041",
+    "name" : "ООО Клён 26",
+    "unp" : "400000026",
+    "account" : "BY02BPSB30123000000000000025",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-042",
+    "name" : "ООО Ясень 27",
+    "unp" : "400000027",
+    "account" : "BY02BPSB30123000000000000026",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-043",
+    "name" : "ООО Дуб 28",
+    "unp" : "400000028",
+    "account" : "BY02BPSB30123000000000000027",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-044",
+    "name" : "ООО Ольха 29",
+    "unp" : "400000029",
+    "account" : "BY02BPSB30123000000000000028",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-045",
+    "name" : "ООО Рябина 30",
+    "unp" : "400000030",
+    "account" : "BY02BPSB30123000000000000029",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-046",
+    "name" : "ООО Ромашка 31",
+    "unp" : "400000031",
+    "account" : "BY02BPSB30123000000000000030",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-047",
+    "name" : "ООО Лютик 32",
+    "unp" : "400000032",
+    "account" : "BY02BPSB30123000000000000031",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-048",
+    "name" : "ООО Василёк 33",
+    "unp" : "400000033",
+    "account" : "BY02BPSB30123000000000000032",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-049",
+    "name" : "ООО Клевер 34",
+    "unp" : "400000034",
+    "account" : "BY02BPSB30123000000000000033",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-050",
+    "name" : "ООО Лаванда 35",
+    "unp" : "400000035",
+    "account" : "BY02BPSB30123000000000000034",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-051",
+    "name" : "ООО Мята 36",
+    "unp" : "400000036",
+    "account" : "BY02BPSB30123000000000000035",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-052",
+    "name" : "ООО Шалфей 37",
+    "unp" : "400000037",
+    "account" : "BY02BPSB30123000000000000036",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-053",
+    "name" : "ООО Тимьян 38",
+    "unp" : "400000038",
+    "account" : "BY02BPSB30123000000000000037",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-054",
+    "name" : "ООО Папоротник 39",
+    "unp" : "400000039",
+    "account" : "BY02BPSB30123000000000000038",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-055",
+    "name" : "ООО Ива 40",
+    "unp" : "400000040",
+    "account" : "BY02BPSB30123000000000000039",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-056",
+    "name" : "ООО Клён 41",
+    "unp" : "400000041",
+    "account" : "BY02BPSB30123000000000000040",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-057",
+    "name" : "ООО Ясень 42",
+    "unp" : "400000042",
+    "account" : "BY02BPSB30123000000000000041",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-058",
+    "name" : "ООО Дуб 43",
+    "unp" : "400000043",
+    "account" : "BY02BPSB30123000000000000042",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-059",
+    "name" : "ООО Ольха 44",
+    "unp" : "400000044",
+    "account" : "BY02BPSB30123000000000000043",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-060",
+    "name" : "ООО Рябина 45",
+    "unp" : "400000045",
+    "account" : "BY02BPSB30123000000000000044",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-061",
+    "name" : "ООО Ромашка 46",
+    "unp" : "400000046",
+    "account" : "BY02BPSB30123000000000000045",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-062",
+    "name" : "ООО Лютик 47",
+    "unp" : "400000047",
+    "account" : "BY02BPSB30123000000000000046",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-063",
+    "name" : "ООО Василёк 48",
+    "unp" : "400000048",
+    "account" : "BY02BPSB30123000000000000047",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-064",
+    "name" : "ООО Клевер 49",
+    "unp" : "400000049",
+    "account" : "BY02BPSB30123000000000000048",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-065",
+    "name" : "ООО Лаванда 50",
+    "unp" : "400000050",
+    "account" : "BY02BPSB30123000000000000049",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-066",
+    "name" : "ООО Мята 51",
+    "unp" : "400000051",
+    "account" : "BY02BPSB30123000000000000050",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-067",
+    "name" : "ООО Шалфей 52",
+    "unp" : "400000052",
+    "account" : "BY02BPSB30123000000000000051",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-068",
+    "name" : "ООО Тимьян 53",
+    "unp" : "400000053",
+    "account" : "BY02BPSB30123000000000000052",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-069",
+    "name" : "ООО Папоротник 54",
+    "unp" : "400000054",
+    "account" : "BY02BPSB30123000000000000053",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-070",
+    "name" : "ООО Ива 55",
+    "unp" : "400000055",
+    "account" : "BY02BPSB30123000000000000054",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-071",
+    "name" : "ООО Клён 56",
+    "unp" : "400000056",
+    "account" : "BY02BPSB30123000000000000055",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-072",
+    "name" : "ООО Ясень 57",
+    "unp" : "400000057",
+    "account" : "BY02BPSB30123000000000000056",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-073",
+    "name" : "ООО Дуб 58",
+    "unp" : "400000058",
+    "account" : "BY02BPSB30123000000000000057",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-074",
+    "name" : "ООО Ольха 59",
+    "unp" : "400000059",
+    "account" : "BY02BPSB30123000000000000058",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-075",
+    "name" : "ООО Рябина 60",
+    "unp" : "400000060",
+    "account" : "BY02BPSB30123000000000000059",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-076",
+    "name" : "ООО Ромашка 61",
+    "unp" : "400000061",
+    "account" : "BY02BPSB30123000000000000060",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-077",
+    "name" : "ООО Лютик 62",
+    "unp" : "400000062",
+    "account" : "BY02BPSB30123000000000000061",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-078",
+    "name" : "ООО Василёк 63",
+    "unp" : "400000063",
+    "account" : "BY02BPSB30123000000000000062",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-079",
+    "name" : "ООО Клевер 64",
+    "unp" : "400000064",
+    "account" : "BY02BPSB30123000000000000063",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-080",
+    "name" : "ООО Лаванда 65",
+    "unp" : "400000065",
+    "account" : "BY02BPSB30123000000000000064",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-081",
+    "name" : "ООО Мята 66",
+    "unp" : "400000066",
+    "account" : "BY02BPSB30123000000000000065",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-082",
+    "name" : "ООО Шалфей 67",
+    "unp" : "400000067",
+    "account" : "BY02BPSB30123000000000000066",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-083",
+    "name" : "ООО Тимьян 68",
+    "unp" : "400000068",
+    "account" : "BY02BPSB30123000000000000067",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-084",
+    "name" : "ООО Папоротник 69",
+    "unp" : "400000069",
+    "account" : "BY02BPSB30123000000000000068",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-085",
+    "name" : "ООО Ива 70",
+    "unp" : "400000070",
+    "account" : "BY02BPSB30123000000000000069",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-086",
+    "name" : "ООО Клён 71",
+    "unp" : "400000071",
+    "account" : "BY02BPSB30123000000000000070",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-087",
+    "name" : "ООО Ясень 72",
+    "unp" : "400000072",
+    "account" : "BY02BPSB30123000000000000071",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-088",
+    "name" : "ООО Дуб 73",
+    "unp" : "400000073",
+    "account" : "BY02BPSB30123000000000000072",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-089",
+    "name" : "ООО Ольха 74",
+    "unp" : "400000074",
+    "account" : "BY02BPSB30123000000000000073",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-090",
+    "name" : "ООО Рябина 75",
+    "unp" : "400000075",
+    "account" : "BY02BPSB30123000000000000074",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-091",
+    "name" : "ООО Ромашка 76",
+    "unp" : "400000076",
+    "account" : "BY02BPSB30123000000000000075",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-092",
+    "name" : "ООО Лютик 77",
+    "unp" : "400000077",
+    "account" : "BY02BPSB30123000000000000076",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-093",
+    "name" : "ООО Василёк 78",
+    "unp" : "400000078",
+    "account" : "BY02BPSB30123000000000000077",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-094",
+    "name" : "ООО Клевер 79",
+    "unp" : "400000079",
+    "account" : "BY02BPSB30123000000000000078",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-095",
+    "name" : "ООО Лаванда 80",
+    "unp" : "400000080",
+    "account" : "BY02BPSB30123000000000000079",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-096",
+    "name" : "ООО Мята 81",
+    "unp" : "400000081",
+    "account" : "BY02BPSB30123000000000000080",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-097",
+    "name" : "ООО Шалфей 82",
+    "unp" : "400000082",
+    "account" : "BY02BPSB30123000000000000081",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-098",
+    "name" : "ООО Тимьян 83",
+    "unp" : "400000083",
+    "account" : "BY02BPSB30123000000000000082",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-099",
+    "name" : "ООО Папоротник 84",
+    "unp" : "400000084",
+    "account" : "BY02BPSB30123000000000000083",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-100",
+    "name" : "ООО Ива 85",
+    "unp" : "400000085",
+    "account" : "BY02BPSB30123000000000000084",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-101",
+    "name" : "ООО Клён 86",
+    "unp" : "400000086",
+    "account" : "BY02BPSB30123000000000000085",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-102",
+    "name" : "ООО Ясень 87",
+    "unp" : "400000087",
+    "account" : "BY02BPSB30123000000000000086",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-103",
+    "name" : "ООО Дуб 88",
+    "unp" : "400000088",
+    "account" : "BY02BPSB30123000000000000087",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-104",
+    "name" : "ООО Ольха 89",
+    "unp" : "400000089",
+    "account" : "BY02BPSB30123000000000000088",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-105",
+    "name" : "ООО Рябина 90",
+    "unp" : "400000090",
+    "account" : "BY02BPSB30123000000000000089",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-106",
+    "name" : "ООО Ромашка 91",
+    "unp" : "400000091",
+    "account" : "BY02BPSB30123000000000000090",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-107",
+    "name" : "ООО Лютик 92",
+    "unp" : "400000092",
+    "account" : "BY02BPSB30123000000000000091",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-108",
+    "name" : "ООО Василёк 93",
+    "unp" : "400000093",
+    "account" : "BY02BPSB30123000000000000092",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-109",
+    "name" : "ООО Клевер 94",
+    "unp" : "400000094",
+    "account" : "BY02BPSB30123000000000000093",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-110",
+    "name" : "ООО Лаванда 95",
+    "unp" : "400000095",
+    "account" : "BY02BPSB30123000000000000094",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-111",
+    "name" : "ООО Мята 96",
+    "unp" : "400000096",
+    "account" : "BY02BPSB30123000000000000095",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-112",
+    "name" : "ООО Шалфей 97",
+    "unp" : "400000097",
+    "account" : "BY02BPSB30123000000000000096",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-113",
+    "name" : "ООО Тимьян 98",
+    "unp" : "400000098",
+    "account" : "BY02BPSB30123000000000000097",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-114",
+    "name" : "ООО Папоротник 99",
+    "unp" : "400000099",
+    "account" : "BY02BPSB30123000000000000098",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-115",
+    "name" : "ООО Ива 100",
+    "unp" : "400000100",
+    "account" : "BY02BPSB30123000000000000099",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-116",
+    "name" : "ООО Клён 101",
+    "unp" : "400000101",
+    "account" : "BY02BPSB30123000000000000100",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-117",
+    "name" : "ООО Ясень 102",
+    "unp" : "400000102",
+    "account" : "BY02BPSB30123000000000000101",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-118",
+    "name" : "ООО Дуб 103",
+    "unp" : "400000103",
+    "account" : "BY02BPSB30123000000000000102",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-119",
+    "name" : "ООО Ольха 104",
+    "unp" : "400000104",
+    "account" : "BY02BPSB30123000000000000103",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-120",
+    "name" : "ООО Рябина 105",
+    "unp" : "400000105",
+    "account" : "BY02BPSB30123000000000000104",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-121",
+    "name" : "ООО Ромашка 106",
+    "unp" : "400000106",
+    "account" : "BY02BPSB30123000000000000105",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-122",
+    "name" : "ООО Лютик 107",
+    "unp" : "400000107",
+    "account" : "BY02BPSB30123000000000000106",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-123",
+    "name" : "ООО Василёк 108",
+    "unp" : "400000108",
+    "account" : "BY02BPSB30123000000000000107",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-124",
+    "name" : "ООО Клевер 109",
+    "unp" : "400000109",
+    "account" : "BY02BPSB30123000000000000108",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-125",
+    "name" : "ООО Лаванда 110",
+    "unp" : "400000110",
+    "account" : "BY02BPSB30123000000000000109",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-126",
+    "name" : "ООО Мята 111",
+    "unp" : "400000111",
+    "account" : "BY02BPSB30123000000000000110",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-127",
+    "name" : "ООО Шалфей 112",
+    "unp" : "400000112",
+    "account" : "BY02BPSB30123000000000000111",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-128",
+    "name" : "ООО Тимьян 113",
+    "unp" : "400000113",
+    "account" : "BY02BPSB30123000000000000112",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-129",
+    "name" : "ООО Папоротник 114",
+    "unp" : "400000114",
+    "account" : "BY02BPSB30123000000000000113",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-130",
+    "name" : "ООО Ива 115",
+    "unp" : "400000115",
+    "account" : "BY02BPSB30123000000000000114",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-131",
+    "name" : "ООО Клён 116",
+    "unp" : "400000116",
+    "account" : "BY02BPSB30123000000000000115",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-132",
+    "name" : "ООО Ясень 117",
+    "unp" : "400000117",
+    "account" : "BY02BPSB30123000000000000116",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-133",
+    "name" : "ООО Дуб 118",
+    "unp" : "400000118",
+    "account" : "BY02BPSB30123000000000000117",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-134",
+    "name" : "ООО Ольха 119",
+    "unp" : "400000119",
+    "account" : "BY02BPSB30123000000000000118",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-135",
+    "name" : "ООО Рябина 120",
+    "unp" : "400000120",
+    "account" : "BY02BPSB30123000000000000119",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-136",
+    "name" : "ООО Ромашка 121",
+    "unp" : "400000121",
+    "account" : "BY02BPSB30123000000000000120",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-137",
+    "name" : "ООО Лютик 122",
+    "unp" : "400000122",
+    "account" : "BY02BPSB30123000000000000121",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-138",
+    "name" : "ООО Василёк 123",
+    "unp" : "400000123",
+    "account" : "BY02BPSB30123000000000000122",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-139",
+    "name" : "ООО Клевер 124",
+    "unp" : "400000124",
+    "account" : "BY02BPSB30123000000000000123",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-140",
+    "name" : "ООО Лаванда 125",
+    "unp" : "400000125",
+    "account" : "BY02BPSB30123000000000000124",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-141",
+    "name" : "ООО Мята 126",
+    "unp" : "400000126",
+    "account" : "BY02BPSB30123000000000000125",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-142",
+    "name" : "ООО Шалфей 127",
+    "unp" : "400000127",
+    "account" : "BY02BPSB30123000000000000126",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-143",
+    "name" : "ООО Тимьян 128",
+    "unp" : "400000128",
+    "account" : "BY02BPSB30123000000000000127",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-144",
+    "name" : "ООО Папоротник 129",
+    "unp" : "400000129",
+    "account" : "BY02BPSB30123000000000000128",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-145",
+    "name" : "ООО Ива 130",
+    "unp" : "400000130",
+    "account" : "BY02BPSB30123000000000000129",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-146",
+    "name" : "ООО Клён 131",
+    "unp" : "400000131",
+    "account" : "BY02BPSB30123000000000000130",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-147",
+    "name" : "ООО Ясень 132",
+    "unp" : "400000132",
+    "account" : "BY02BPSB30123000000000000131",
+    "bank" : "ОАО 'БЕЛИНВЕСТБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-148",
+    "name" : "ООО Дуб 133",
+    "unp" : "400000133",
+    "account" : "BY02BPSB30123000000000000132",
+    "bank" : "ОАО 'СБЕР БАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-151",
+    "name" : "ООО Ольха 134",
+    "unp" : "400000134",
+    "account" : "BY02BPSB30123000000000000133",
+    "bank" : "ОАО 'БЕЛАГРОПРОМБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  }, {
+    "counterparty_id" : "CP-152",
+    "name" : "ООО Рябина 135",
+    "unp" : "400000135",
+    "account" : "BY02BPSB30123000000000000134",
+    "bank" : "ОАО 'БПС-СБЕРБАНК' Г.МИНСК",
+    "bic" : "BPSBBY2X"
+  } ]
+}
