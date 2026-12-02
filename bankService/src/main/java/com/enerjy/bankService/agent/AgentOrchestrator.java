@@ -782,12 +782,33 @@ public class AgentOrchestrator {
                 return apiFailure(sessionId, Intent.LIST_DOCUMENTS, call, "документов");
             }
             List<DocumentDto> list = call.result().value();
+            // Фильтр по контрагенту — на стороне агента (API документов фильтрует
+            // только по типу/статусу/периоду/избранному). Имя и УНП — дословно
+            // из справочника документа, не выдумываем.
+            String cpName = firstSlot(request, "counterpartyName", "recipientName");
+            String cpUnp = firstSlot(request, "counterpartyUnp", "recipientUnp");
+            if (cpName != null || cpUnp != null) {
+                String nameNeedle = cpName == null ? null : cpName.trim().toLowerCase();
+                String unpNeedle = cpUnp == null ? null : cpUnp.trim();
+                list = list.stream().filter(d -> {
+                    boolean nameOk = nameNeedle == null
+                            || d.attribute("COMMON_COLUMNS_CONTRAGENT").toLowerCase().contains(nameNeedle);
+                    boolean unpOk = unpNeedle == null
+                            || unpNeedle.equals(d.attribute("COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER"));
+                    return nameOk && unpOk;
+                }).toList();
+            }
             trace.recordEvidence("documents.count", String.valueOf(list.size()),
                     FactSource.API_FACT, apiOrigin(BankApiPort.OP_DOCUMENTS));
             trace.finishStep(call.stepId(), list.isEmpty() ? StepStatus.EMPTY : StepStatus.DONE);
             sessions.update(sessionId, SessionState.SEARCH_PRESENTED,
                     Intent.LIST_DOCUMENTS.name(), null, null);
             if (list.isEmpty()) {
+                if (cpName != null || cpUnp != null) {
+                    return "Документов с контрагентом «" + (cpName != null ? cpName : cpUnp)
+                            + "» по заданным фильтрам нет — честный пустой ответ. "
+                            + "Контрагента проверяю по справочнику документа, ничего не выдумываю.";
+                }
                 return "По заданным фильтрам документов нет — честный пустой ответ.";
             }
             StringBuilder reply = new StringBuilder("Нашёл документов: ").append(list.size()).append("\n");
