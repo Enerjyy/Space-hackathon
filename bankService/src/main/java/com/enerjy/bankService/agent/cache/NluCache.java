@@ -215,6 +215,17 @@ public class NluCache {
                 return false; // сущность кандидата неизвестна пользователю
             }
         }
+        // ADR-17 (Этап 3): варианты поиска едут вместе с кэшированным IntentRequest,
+        // но смена поискового текста — детерминированный miss: слот searchQuery
+        // кандидата обязан присутствовать в новом запросе (сверки с user_entities
+        // не нужно — поисковое слово не сущность, а слово самого текста).
+        String searchQuery = candidate.slots().get("searchQuery");
+        if (searchQuery != null && !searchQuery.isBlank()) {
+            checkedAny = true;
+            if (!compact.contains(canonicalize(searchQuery))) {
+                return false; // запрос изменился -> варианты переиспользовать нельзя
+            }
+        }
         return checkedAny; // сверка была и все сущности совпали
     }
 

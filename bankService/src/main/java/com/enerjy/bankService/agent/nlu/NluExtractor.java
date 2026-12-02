@@ -12,6 +12,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -37,7 +38,7 @@ public class NluExtractor {
     private static final Set<String> KNOWN_INTENTS = Set.of(
             "SEARCH_TXNS", "CREATE_PAYMENT", "CONFIRM_PAYMENT", "CANCEL_PAYMENT",
             "FORECAST", "BALANCE", "LIST_COUNTERPARTIES", "LIST_DOCUMENTS",
-            "DOCUMENT_STATUS", "CREATE_DOCUMENT",
+            "DOCUMENT_STATUS", "CREATE_DOCUMENT", "FIND_ANYTHING",
             "EXPLAIN", "SMALL_TALK", "OUT_OF_SCOPE", "AMBIGUOUS");
 
     private final LlmClient llm;
@@ -115,8 +116,21 @@ public class NluExtractor {
             Map<String, String> slots = new HashMap<>();
             if (root.get("slots") instanceof Map<?, ?> rawSlots) {
                 for (Map.Entry<?, ?> e : rawSlots.entrySet()) {
-                    if (e.getValue() != null && !String.valueOf(e.getValue()).isBlank()) {
-                        slots.put(String.valueOf(e.getKey()), String.valueOf(e.getValue()));
+                    String slot = String.valueOf(e.getKey());
+                    // ADR-17: searchVariants приходит массивом строк — склеиваем
+                    // переводами строк в один строковый слот (так он едет и через кэш).
+                    if (e.getValue() instanceof List<?> list) {
+                        String joined = list.stream()
+                                .filter(java.util.Objects::nonNull)
+                                .map(String::valueOf)
+                                .map(String::trim)
+                                .filter(s -> !s.isEmpty())
+                                .collect(java.util.stream.Collectors.joining("\n"));
+                        if (!joined.isEmpty()) {
+                            slots.put(slot, joined);
+                        }
+                    } else if (e.getValue() != null && !String.valueOf(e.getValue()).isBlank()) {
+                        slots.put(slot, String.valueOf(e.getValue()));
                     }
                 }
             }
