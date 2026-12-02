@@ -46,13 +46,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MockBankBankApiTest {
 
     private static final long CLIENT = 2000000100L;
-    private static final String ACCOUNT = "BY02BPSB20261000000000000000";
+    private static final String ACCOUNT = "BY02BPSB30121000000000000000";
     private static final String CP_NAME = "ООО Ромашка 1";
     private static final String CP_UNP = "400000001";
-    private static final String CP_ACCOUNT = "BY02BPSB20272000000000000000";
+    private static final String CP_ACCOUNT = "BY02BPSB30123000000000000000";
     private static final String CP_BIC = "BPSBBY2X";
     /** Исполненный документ клиента — для негативных проверок редактирования. */
-    private static final long EXECUTED_DOC = 21000006L;
+    private static final long EXECUTED_DOC = 21000007L;
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 

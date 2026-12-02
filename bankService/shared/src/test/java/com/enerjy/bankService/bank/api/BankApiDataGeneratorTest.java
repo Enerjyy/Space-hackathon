@@ -70,16 +70,21 @@ class BankApiDataGeneratorTest {
     }
 
     private static void assertConsistency(BankApiDataset dataset) {
-        // IBAN ровно 28 символов + счёт принадлежит одному клиенту (в генерации).
+        // IBAN BYxxBPSB3012…, ровно 28 символов; счёт принадлежит одному клиенту (в генерации).
         Set<String> accounts = new HashSet<>();
         for (ClientDto client : dataset.allClients()) {
             for (String account : client.accounts()) {
+                assertTrue(account.matches("BY\\d{2}BPSB3012\\d{16}"),
+                        "шаблон IBAN " + account);
                 assertEquals(28, account.length(), "IBAN " + account);
                 accounts.add(account);
             }
         }
         Set<String> generatedAccounts = new HashSet<>();
         for (BalanceDto balance : dataset.allBalances()) {
+            assertTrue(balance.accountNumber().matches("BY\\d{2}BPSB3012\\d{16}")
+                            || balance.accountNumber().startsWith("BY"),
+                    "шаблон IBAN баланса " + balance.accountNumber());
             assertEquals(28, balance.accountNumber().length(), "IBAN баланса");
             if (balance.clientId() >= 2000000100L) {
                 generatedAccounts.add(balance.accountNumber());
@@ -135,5 +140,42 @@ class BankApiDataGeneratorTest {
         assertTrue(amounts.contains("110.00"));
         assertTrue(amounts.stream().anyMatch(a -> Double.parseDouble(a) >= 1_000_000));
         assertFalse(amounts.isEmpty());
+    }
+
+    /** Добор неровностей Этапа 1 (ADR-15): 22/24/33/34 достроены единообразно. */
+    @Test
+    void completesStage1Irregularities(@TempDir Path temp) throws IOException {
+        Path root = prepare(temp.resolve("first"));
+        BankApiDataGenerator.generate(root);
+        BankApiDataset dataset = new BankApiDataset(root.toString());
+
+        // 2000000022: счёт BY66… из «Клиенты список» получил баланс.
+        ClientDto c22 = dataset.client(2000000022L).orElseThrow();
+        for (String account : c22.accounts()) {
+            assertTrue(dataset.balance(account).isPresent(), "нет баланса у " + account);
+        }
+
+        // 2000000024: счёт + заполненный тип (было accounts=[], type.id=null).
+        ClientDto c24 = dataset.client(2000000024L).orElseThrow();
+        assertFalse(c24.accounts().isEmpty(), "2000000024 без счетов");
+        assertEquals(Integer.valueOf(2), c24.type().id(), "type.id не добран");
+        assertTrue(dataset.balance(c24.accounts().get(0)).isPresent());
+
+        // 2000000033: контрагенты и документы появились (в fixtures их нет).
+        ClientDto c33 = dataset.client(2000000033L).orElseThrow();
+        assertTrue(dataset.counterparties(c33.id()).size() >= 2, "2000000033 без контрагентов");
+        assertFalse(dataset.documents(c33.id()).isEmpty(), "2000000033 без документов");
+        for (DocumentDto document : dataset.documents(c33.id())) {
+            String cpUnp = document.attribute("COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER");
+            assertTrue(dataset.counterparties(c33.id()).stream()
+                            .anyMatch(cp -> cp.unp().equals(cpUnp)),
+                    "контрагент документа 2000000033 не из его справочника");
+        }
+
+        // 2000000034: счёт + филиал (было accounts=[], branch.bic=null).
+        ClientDto c34 = dataset.client(2000000034L).orElseThrow();
+        assertFalse(c34.accounts().isEmpty(), "2000000034 без счетов");
+        assertEquals("BPSBBY2X", c34.branch().bic(), "branch.bic не добран");
+        assertTrue(dataset.balance(c34.accounts().get(0)).isPresent());
     }
 }
