@@ -77,6 +77,10 @@ class DocumentFlowDbTest extends EmbeddedPostgresBase {
     // ==================== выбор случайного клиента ====================
 
     private ClientDto randomClient() {
+        return randomClient(0);
+    }
+
+    private ClientDto randomClient(int index) {
         List<ClientDto> candidates = dataset.allClients().stream()
                 .filter(c -> c.id() >= 2000000100L)
                 .filter(c -> c.accounts() != null && !c.accounts().isEmpty())
@@ -85,7 +89,7 @@ class DocumentFlowDbTest extends EmbeddedPostgresBase {
                 .sorted(Comparator.comparingLong(ClientDto::id))
                 .toList();
         assertFalse(candidates.isEmpty(), "в ×10-наборе есть подходящие клиенты");
-        return candidates.get(new Random(SEED).nextInt(candidates.size()));
+        return candidates.get(new Random(SEED + index).nextInt(candidates.size()));
     }
 
     // ==================== A. чтение ====================
@@ -268,6 +272,103 @@ class DocumentFlowDbTest extends EmbeddedPostgresBase {
                 "ретрай зафиксирован");
         assertTrue(countStepStatus(chat, "FAILED_RETRYABLE") >= 1, "первая попытка retryable");
         assertTrue(countStepStatus(chat, "FAILED_FATAL") >= 1, "итоговый отказ");
+    }
+
+    // ==================== F-компенсация: батарея на 5 случайных клиентах ====================
+
+    static java.util.stream.IntStream fiveClients() {
+        return java.util.stream.IntStream.range(0, 5);
+    }
+
+    /**
+     * Полная батарея сквозных сценариев (D/D+) на каждом из 5 случайных
+     * клиентов ×10-набора: чтение с фильтрами, создание → «да» → Исполнен,
+     * «нет» → черновик, молчание → TTL → отмена, 500 → ретрай → отказ.
+     */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.MethodSource("fiveClients")
+    void fullBatteryOnFiveRandomClients(int index) {
+        ClientDto client = randomClient(index);
+
+        // Чтение: баланс.
+        bankApiProps.setDefaultClientId(client.id());
+        String balChat = "bat-bal-" + index + "-" + UUID.randomUUID();
+        String balReply = orchestrator.handle("web", balChat, intent(Intent.BALANCE, Map.of()));
+        assertTrue(balReply.contains("Балансы клиента"), balReply);
+        assertTrue(countApiCalls(balChat, BankApiPort.OP_BALANCE) >= 1);
+
+        // Чтение: контрагенты.
+        String cpChat = "bat-cp-" + index + "-" + UUID.randomUUID();
+        String cpReply = orchestrator.handle("web", cpChat, intent(Intent.LIST_COUNTERPARTIES,
+                Map.of("clientId", String.valueOf(client.id()))));
+        assertTrue(cpReply.contains(dataset.counterparties(client.id()).get(0).name()), cpReply);
+
+        // Чтение: документы с фильтром по статусу.
+        DocumentDto seedDoc = dataset.documents(client.id()).get(0);
+        String docsChat = "bat-docs-" + index + "-" + UUID.randomUUID();
+        String docsReply = orchestrator.handle("web", docsChat, intent(Intent.LIST_DOCUMENTS,
+                Map.of("clientId", String.valueOf(client.id()),
+                        "statusId", String.valueOf(seedDoc.status().id()))));
+        assertTrue(docsReply.contains("Нашёл документов: "), docsReply);
+
+        // Создание → «да» → Исполнен, с проверками БД (D+).
+        String yesChat = "bat-yes-" + index + "-" + UUID.randomUUID();
+        orchestrator.handle("web", yesChat, intent(Intent.CREATE_DOCUMENT,
+                createSlots(client, dataset.counterparties(client.id()).get(0))));
+        long yesBankId = bankDocumentId(yesChat);
+        assertEquals("REQUESTED", confirmationState(yesChat));
+        assertEquals(17000, bankApi.document(yesBankId).orElseThrow().status().id(),
+                "до «да» — черновик");
+        String yes = orchestrator.handle("web", yesChat,
+                intent(Intent.CONFIRM_PAYMENT, Map.of("answer", "да")));
+        assertTrue(yes.contains("подписан и исполнен"), yes);
+        assertEquals("EXECUTED", draftStatus(yesChat));
+        assertEquals("GRANTED", confirmationState(yesChat));
+        assertEquals(17041, bankApi.document(yesBankId).orElseThrow().status().id());
+        assertTrue(countApiCalls(yesChat, BankApiPort.OP_DOCUMENT_SIGN) >= 1);
+        assertTrue(countSteps(yesChat) >= 1);
+
+        // Создание → «нет» → черновик не подписан.
+        String noChat = "bat-no-" + index + "-" + UUID.randomUUID();
+        orchestrator.handle("web", noChat, intent(Intent.CREATE_DOCUMENT,
+                createSlots(client, dataset.counterparties(client.id()).get(0))));
+        long noBankId = bankDocumentId(noChat);
+        orchestrator.handle("web", noChat, intent(Intent.CONFIRM_PAYMENT, Map.of("answer", "нет")));
+        assertEquals("CANCELLED", draftStatus(noChat));
+        assertEquals("DENIED", confirmationState(noChat));
+        assertNull(confirmationBankId(noChat), "без «да» банковского id нет");
+        assertEquals(0, countApiCalls(noChat, BankApiPort.OP_DOCUMENT_SIGN));
+        assertEquals(17000, bankApi.document(noBankId).orElseThrow().status().id());
+
+        // Молчание → TTL → отмена.
+        String ttlChat = "bat-ttl-" + index + "-" + UUID.randomUUID();
+        orchestrator.handle("web", ttlChat, intent(Intent.CREATE_DOCUMENT,
+                createSlots(client, dataset.counterparties(client.id()).get(0))));
+        long ttlBankId = bankDocumentId(ttlChat);
+        ConfirmationProperties ttlProps = new ConfirmationProperties();
+        ttlProps.setTtl(Duration.ofMillis(-1000));
+        assertTrue(new ConfirmationSweepJob(payments, documents, ttlProps)
+                .sweepExpiredConfirmations() >= 1);
+        assertEquals("CANCELLED", draftStatus(ttlChat));
+        assertEquals("SILENT_TIMEOUT", confirmationState(ttlChat));
+        assertEquals(0, countApiCalls(ttlChat, BankApiPort.OP_DOCUMENT_SIGN));
+        assertEquals(17000, bankApi.document(ttlBankId).orElseThrow().status().id());
+
+        // 500 → ретрай → отказ без исполнения.
+        String failChat = "bat-500-" + index + "-" + UUID.randomUUID();
+        orchestrator.handle("web", failChat, intent(Intent.CREATE_DOCUMENT,
+                createSlots(client, dataset.counterparties(client.id()).get(0))));
+        long failBankId = bankDocumentId(failChat);
+        bankApi.failAlways(BankApiPort.OP_DOCUMENT_SIGN);
+        String failed = orchestrator.handle("web", failChat,
+                intent(Intent.CONFIRM_PAYMENT, Map.of("answer", "да")));
+        assertTrue(failed.contains("НЕ подписан"), failed);
+        assertEquals("CONFIRMED", draftStatus(failChat));
+        assertEquals("GRANTED", confirmationState(failChat));
+        assertEquals(17000, bankApi.document(failBankId).orElseThrow().status().id(),
+                "при сбое исполнения нет");
+        assertTrue(countApiCalls(failChat, BankApiPort.OP_DOCUMENT_SIGN) >= 2, "ретрай");
+        bankApi.resetFailures();
     }
 
     // ==================== helpers ====================
