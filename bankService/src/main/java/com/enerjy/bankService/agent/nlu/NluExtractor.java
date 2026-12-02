@@ -63,8 +63,7 @@ public class NluExtractor {
     /** Полный прогон с материалом для трейса (оркестратор пишет evidence). */
     public NluResult extractDetailed(String rawText) {
         if (!llm.isConfigured()) {
-            return new NluResult(unavailable(rawText, "LLM не настроена"), null);
-        }
+            return new NluResult(unavailable(rawText, "LLM не настроена"), null);        }
         String system = prompts.nluSystem();
         String user = prompts.fill(
                 "Сегодня: {{today}}.\n"
@@ -76,7 +75,7 @@ public class NluExtractor {
             modelOutput = llm.completeJson(system, user);
         } catch (LlmUnavailableException e) {
             log.warn("NLU: модель недоступна: {}", e.getMessage());
-            return new NluResult(unavailable(rawText, e.getMessage()), null);
+            return new NluResult(unavailable(rawText, e.reason().name()), null);
         }
         return new NluResult(parse(modelOutput, rawText), modelOutput);
     }

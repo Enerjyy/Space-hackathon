@@ -59,7 +59,8 @@ public class OllamaLlmClient implements LlmClient {
 
     private String chat(String systemPrompt, String userPrompt, boolean json) {
         if (!isConfigured()) {
-            throw new LlmUnavailableException("Слой LLM отключён конфигурацией (llm.enabled=false)");
+            throw new LlmUnavailableException(LlmUnavailableException.Reason.NOT_CONFIGURED,
+                    "Слой LLM отключён конфигурацией (llm.enabled=false)");
         }
         Map<String, Object> body = Map.of(
                 "model", props.getModel(),
@@ -79,31 +80,47 @@ public class OllamaLlmClient implements LlmClient {
                     .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)))
                     .build();
         } catch (Exception e) {
-            throw new LlmUnavailableException("Не удалось собрать запрос к модели: " + e.getMessage(), e);
+            throw new LlmUnavailableException(LlmUnavailableException.Reason.SERVICE_UNAVAILABLE,
+                    "Не удалось собрать запрос к модели: " + e.getMessage(), e);
         }
+        java.net.http.HttpResponse<String> response;
         String responseBody;
         try {
-            responseBody = http.send(request, HttpResponse.BodyHandlers.ofString()).body();
+            response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            responseBody = response.body();
         } catch (java.net.http.HttpTimeoutException e) {
-            throw new LlmUnavailableException("Модель не ответила за " + props.getTimeout(), e);
+            throw new LlmUnavailableException(LlmUnavailableException.Reason.TIMEOUT,
+                    "Модель не ответила за " + props.getTimeout(), e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new LlmUnavailableException("Вызов модели прерван", e);
+            throw new LlmUnavailableException(LlmUnavailableException.Reason.SERVICE_UNAVAILABLE,
+                    "Вызов модели прерван", e);
         } catch (Exception e) {
-            throw new LlmUnavailableException("Модель недоступна: " + e.getMessage(), e);
+            throw new LlmUnavailableException(LlmUnavailableException.Reason.SERVICE_UNAVAILABLE,
+                    "Модель недоступна: " + e.getMessage(), e);
+        }
+        // Не-2xx — конкретная причина (модель не скачана / сервис сломан), не «пустой ответ».
+        if (response.statusCode() >= 400) {
+            throw new LlmUnavailableException(
+                    response.statusCode() == 404
+                            ? LlmUnavailableException.Reason.MODEL_NOT_FOUND
+                            : LlmUnavailableException.Reason.SERVICE_UNAVAILABLE,
+                    "Ollama вернула HTTP " + response.statusCode() + ": " + responseBody);
         }
         try {
             Map<?, ?> parsed = mapper.readValue(responseBody, Map.class);
             Object content = parsed.get("message") instanceof Map<?, ?> msg
                     ? msg.get("content") : null;
             if (content == null || String.valueOf(content).isBlank()) {
-                throw new LlmUnavailableException("Пустой ответ модели");
+                throw new LlmUnavailableException(LlmUnavailableException.Reason.BAD_RESPONSE,
+                        "Пустой ответ модели");
             }
             return String.valueOf(content);
         } catch (LlmUnavailableException e) {
             throw e;
         } catch (Exception e) {
-            throw new LlmUnavailableException("Невалидный ответ модели: " + e.getMessage(), e);
+            throw new LlmUnavailableException(LlmUnavailableException.Reason.BAD_RESPONSE,
+                    "Невалидный ответ модели: " + e.getMessage(), e);
         }
     }
 }

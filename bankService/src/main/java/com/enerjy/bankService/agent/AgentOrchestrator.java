@@ -1896,12 +1896,26 @@ public class AgentOrchestrator {
     private String onAmbiguous(UUID sessionId, Map<String, String> slots) {
         String flag = slots.get(NluExtractor.SLOT_LLM_UNAVAILABLE);
         if (flag != null && flag.startsWith("true")) {
-            // Модель недоступна: честно сообщаем, ничего не выдумываем (инвариант 2).
+            // Модель недоступна: честно сообщаем КОНКРЕТНУЮ причину (без сырых
+            // HTTP-кодов), ничего не выдумываем (инвариант 2). Полная причина —
+            // в трейсе (slot system.llmUnavailable) и логе.
+            String reason = flag.length() > "true:".length()
+                    ? flag.substring("true:".length()) : "";
+            String hint = switch (reason) {
+                case "MODEL_NOT_FOUND" -> "Модель не загружена в Ollama — загрузите её "
+                        + "один раз командой `ollama pull qwen2.5:7b-instruct` и повторите.";
+                case "TIMEOUT" -> "Локальная модель отвечает слишком долго (часто это "
+                        + "холодный старт после простоя) — повторите запрос через минуту.";
+                case "BAD_RESPONSE" -> "Модель вернула некорректный ответ — повторите "
+                        + "запрос; если повторится, это сбой на нашей стороне.";
+                default -> "Проблема на стороне сервера: сервис локальной модели "
+                        + "не отвечает. Проверьте, что Ollama запущена, и повторите.";
+            };
             sessions.update(sessionId, SessionState.AWAITING_INTENT, Intent.AMBIGUOUS.name(),
-                    "Модель анализа недоступна.", null);
-            return "Сейчас не могу разобрать сообщение: локальная модель анализа недоступна "
-                    + "(проверьте сервис Ollama). Ничего не выдумываю. Пока могу принять команды "
-                    + "в явном виде: поиск, платёж, прогноз — напишите, что нужно, словами без деталей.";
+                    "Модель анализа недоступна: " + reason, null);
+            return "Сейчас не могу разобрать сообщение. " + hint
+                    + " Пока могу принять команды в явном виде: поиск, платёж, прогноз — "
+                    + "напишите, что нужно, словами без деталей.";
         }
         sessions.update(sessionId, SessionState.AWAITING_CLARIFICATION, Intent.AMBIGUOUS.name(),
                 "Уточните, пожалуйста, что именно нужно.", null);

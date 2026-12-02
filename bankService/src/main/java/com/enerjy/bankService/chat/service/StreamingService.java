@@ -70,10 +70,15 @@ public class StreamingService {
             } catch (Exception e) {
                 log.error("Stream error for conversation {}", conversation.getId(), e);
                 try {
+                    // Пользователю — понятная причина без сырых HTTP-кодов и
+                    // служебных сообщений; полная причина — в логе выше.
                     emitter.send(SseEmitter.event()
                             .name("error")
                             .data(objectMapper.writeValueAsString(
-                                    new ErrorEvent("STREAM_ERROR", e.getMessage(), true))));
+                                    new ErrorEvent("STREAM_ERROR",
+                                            "Проблема на стороне сервера — повторите запрос. "
+                                                    + "Если повторится, сообщите: сбой зафиксирован в журнале.",
+                                            true))));
                 } catch (IOException ignored) {}
                 emitter.completeWithError(e);
             }
