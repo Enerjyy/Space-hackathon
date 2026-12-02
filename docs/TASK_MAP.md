@@ -603,9 +603,11 @@ Stage 0 (отмена маскирования, ADR-11), Stage 1 (точный �
       mockBank 32, bankService 124 — **1204 теста, 0 падений, 1 скип**
       (`BankServiceApplicationTests` — без Docker). Данные: 80 клиентов,
       150 контрагентов, 102 баланса, 300 документов (статусы 17000/17020/17040/17041).
-- [x] Ограничение среды: Docker/smoke нет → компенсация батареей
-      `DocumentFlowDbTest` на embedded PostgreSQL. Подробности, карта
-      «старое → новое», фиксы и допущения — `docs/DATASET_REPORT.md`.
+- [x] **Smoke выполнен** (Docker Desktop есть — первичная оценка «Docker нет» была
+      ошибкой окружения): веб-канал /api/chat на 3 случайных клиентах, полный
+      цикл «создай…» → «да» → Исполнен. По пути найдены и закрыты 4 дефекта
+      (мост веб→оркестратор, documents-array схема, NLU-даты, «да/нет» bypass) —
+      подробности в `DATASET_REPORT.md` §8 и пометке пункта F чек-листа.
 
 ### Wave 6 — Отдельный мок-банк (HTTP-сервис) `[x]` — **готовы; см. `docs/MOCK_BANK_PLAN.md`**
 - `:shared` (общий DTO/Envelope/ContractValidator/SyntheticDataGenerator/Contracts),
