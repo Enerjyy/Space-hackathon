@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GET /api/v1/clients/{id}/documents response (array)",
+  "type": "array",
+  "items": { "$ref": "document.schema.json" }
+}

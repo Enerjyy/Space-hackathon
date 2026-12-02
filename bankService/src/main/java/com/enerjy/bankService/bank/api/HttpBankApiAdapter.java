@@ -96,7 +96,7 @@ public class HttpBankApiAdapter implements BankApiPort {
             path.append('?').append(query);
         }
         return call(OP_DOCUMENTS, "GET", path.toString(), null, null,
-                "documents-list.schema.json", DOCUMENTS);
+                "documents-array.schema.json", DOCUMENTS);
     }
 
     @Override

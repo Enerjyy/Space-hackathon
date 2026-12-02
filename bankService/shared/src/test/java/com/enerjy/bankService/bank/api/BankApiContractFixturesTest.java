@@ -87,6 +87,24 @@ class BankApiContractFixturesTest {
     }
 
     @Test
+    void documentsArraySchemaMatchesApiResponses() throws IOException {
+        // GET /documents возвращает голый массив (spec: «корневой элемент — массив»),
+        // поэтому ответ API валидируется documents-array.schema.json, а не fixture-обёрткой.
+        Path generated = bankApiRoot().resolve("generated/documents.json");
+        org.junit.jupiter.api.Assumptions.assumeTrue(Files.exists(generated),
+                "generated/documents.json отсутствует (Этап 4)");
+        com.fasterxml.jackson.databind.JsonNode root =
+                new com.fasterxml.jackson.databind.ObjectMapper().readTree(generated.toFile());
+        com.fasterxml.jackson.databind.JsonNode docsByClient = root.get("documentsByClient");
+        assertTrue(docsByClient != null && docsByClient.size() > 0, "нет ни одного клиента с документами");
+        com.fasterxml.jackson.databind.JsonNode first =
+                docsByClient.get(docsByClient.fieldNames().next());
+        ContractValidator.validate(
+                schemas().resolve("documents-array.schema.json").toUri(),
+                first.toString());
+    }
+
+    @Test
     void fixtureNamesAreExactlyTheDocumentedOnes() throws IOException {
         try (Stream<Path> files = Files.list(bankApiRoot().resolve("fixtures"))) {
             List<String> names = files.map(p -> p.getFileName().toString()).sorted().toList();
