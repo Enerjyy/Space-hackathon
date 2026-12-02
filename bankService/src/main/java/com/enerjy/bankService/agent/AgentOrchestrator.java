@@ -990,6 +990,13 @@ public class AgentOrchestrator {
         // ADR-13: pending_step различает платёж и документ. Один автомат «да/нет/TTL».
         Optional<SessionRepository.SessionSnapshot> snapshot = sessions.find(sessionId);
         String pendingStep = snapshot.map(SessionRepository.SessionSnapshot::pendingStep).orElse(null);
+        if (pendingStep != null && pendingStep.startsWith("pay.draft")) {
+            // Сценарий «оплати последний документ X»: бот предложил подписать
+            // найденный черновик. «да» → создание документа с реквизитами черновика
+            // и вторым подтверждением подписи (инвариант 1 сохранён);
+            // «нет» → честный отказ без создания.
+            return onCreateDocument(sessionId, request, userMessageId);
+        }
         if (pendingStep != null && pendingStep.startsWith("document.sign:")) {
             return onConfirmDocument(sessionId, pendingStep, yes, no, userMessageId);
         }
@@ -1271,6 +1278,15 @@ public class AgentOrchestrator {
                     return nameOk && unpOk;
                 }).toList();
             }
+            // «Сколько документов на сумму больше N» / «меньше N» — агрегация кодом
+            // (сумма лежит в attributes, API фильтра по сумме нет; модель цифры
+            // не считает — ADR-7).
+            String amountCompare = firstSlot(request, "amountCompare");
+            Long amountLimit = parseLongOrNull(firstSlot(request, "amountLimit"));
+            if (amountLimit != null && amountCompare != null) {
+                list = list.stream().filter(d -> compareAmount(d.attribute("COMMON_COLUMNS_AMOUNT"),
+                        amountCompare, amountLimit)).toList();
+            }
             trace.recordEvidence("documents.count", String.valueOf(list.size()),
                     FactSource.API_FACT, apiOrigin(BankApiPort.OP_DOCUMENTS));
             trace.finishStep(call.stepId(), list.isEmpty() ? StepStatus.EMPTY : StepStatus.DONE);
@@ -1282,15 +1298,65 @@ public class AgentOrchestrator {
                             + "» по заданным фильтрам нет — честный пустой ответ. "
                             + "Контрагента проверяю по справочнику документа, ничего не выдумываю.";
                 }
+                if (amountLimit != null) {
+                    return "Документов с суммой " + amountCompare + " "
+                            + formatMoney(amountLimit, "BYN") + " нет — честный пустой ответ.";
+                }
                 return "По заданным фильтрам документов нет — честный пустой ответ.";
             }
+            if (amountLimit != null) {
+                return "Документов с суммой " + amountCompare + " "
+                        + formatMoney(amountLimit, "BYN") + ": " + list.size() + " — честный подсчёт кодом.";
+            }
+            // Подсказка следующего шага (демо-сценарий «оплати последний документ X»):
+            // самый свежий документ — черновик (17000) → предлагаем подписать одной
+            // фразой; id сохраняем в pending_step pay.draft, чтобы «да» подписало
+            // именно его. Инвариант 1 не тронут: подпись по-прежнему только после
+            // явного «да» и второго подтверждения GRANTED.
             StringBuilder reply = new StringBuilder("Нашёл документов: ").append(list.size()).append("\n");
             list.stream().limit(10).forEach(d -> reply.append(formatDocumentLine(d)));
             if (list.size() > 10) {
                 reply.append("… и ещё ").append(list.size() - 10).append(".");
             }
+            if (list.get(0).status().id() == 17000) {
+                sessions.update(sessionId, SessionState.AWAITING_CONFIRMATION,
+                        Intent.CREATE_DOCUMENT.name(), "Подтвердите оплату черновика.",
+                        "pay.draft:" + list.get(0).id() + ":" + clientId);
+                reply.append("\nСамый свежий — черновик. Подписать и исполнить его? ")
+                        .append("Ответьте «да» или «нет».");
+            }
             return reply.toString().strip();
         }
+    }
+
+    /** Фильтр по сумме документа: compare ∈ больше/меньше/равно; null — неизвестная сумма (не включаем). */
+    private static boolean compareAmount(String raw, String compare, long limit) {
+        Long value = parseDecimalMinor(raw);
+        if (value == null) {
+            return false;
+        }
+        return switch (compare) {
+            case "больше" -> value > limit;
+            case "меньше" -> value < limit;
+            case "равно" -> value == limit;
+            default -> false;
+        };
+    }
+
+    /** «12 822,56» / «38297.22» → минорные единицы; null — не число. */
+    private static Long parseDecimalMinor(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String cleaned = raw.trim().replace(" ", "").replace(",", ".");
+        if (!cleaned.matches("\\d+(\\.\\d{1,2})?")) {
+            return null;
+        }
+        String[] parts = cleaned.split("\\.");
+        long whole = Long.parseLong(parts[0]);
+        long frac = parts.length > 1
+                ? Long.parseLong(parts[1].length() == 1 ? parts[1] + "0" : parts[1]) : 0;
+        return whole * 100 + frac;
     }
 
     private String onDocumentStatus(UUID sessionId, IntentRequest request) {
@@ -1339,11 +1405,74 @@ public class AgentOrchestrator {
     }
 
     private String onCreateDocument(UUID sessionId, IntentRequest request, long userMessageId) {
-        long step = trace.startStep(sessionId, Intent.CREATE_DOCUMENT.name(),
+        // Продолжение сценария «подписать единственный найденный черновик»:
+        // сессия показала черновик (pending_step pay.draft) — «да» создаёт документ
+        // с его реквизитами и сразу переходит к подтверждению подписи.
+        String pendingStep = sessions.find(sessionId)
+                .map(SessionRepository.SessionSnapshot::pendingStep).orElse(null);
+        if (pendingStep != null && pendingStep.startsWith("pay.draft")
+                && firstSlot(request, "answer") != null) {
+            String answer = firstSlot(request, "answer").toLowerCase(java.util.Locale.ROOT);
+            if (answer.startsWith("нет")) {
+                sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                        Intent.CREATE_DOCUMENT.name(), null, null);
+                return "Хорошо, документ не создаю. Что-нибудь ещё?";
+            }
+            String[] payParts = pendingStep.split(":");
+            String storedId = payParts.length > 1 ? payParts[1] : "";
+            String storedClientId = payParts.length > 2 ? payParts[2] : null;
+            long draftId = parseLongOrNull(storedId) == null ? 0L : parseLongOrNull(storedId);
+            if (draftId <= 0) {
+                sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                        Intent.CREATE_DOCUMENT.name(), null, null);
+                return "Черновик не найден — назовите сумму и контрагента, создам заново.";
+            }
+            // Реквизиты черновика — из банка (справочник клиента, ADR-14).
+            long step = trace.startStep(sessionId, Intent.CREATE_DOCUMENT.name(),
+                    BankApiPort.OP_DOCUMENTS);
+            long refClientId = storedClientId != null && parseLongOrNull(storedClientId) != null
+                    ? parseLongOrNull(storedClientId)
+                    : resolveClientId(request, sessionId, Intent.CREATE_DOCUMENT);
+            ApiCall<List<DocumentDto>> refCall = callApiWithRetry(sessionId,
+                    Intent.CREATE_DOCUMENT, BankApiPort.OP_DOCUMENTS,
+                    () -> bankApi.getDocuments(refClientId, DocumentFilter.all()), step);
+            if (!refCall.result().isOk()) {
+                return apiFailure(sessionId, Intent.CREATE_DOCUMENT, refCall, "документов");
+            }
+            DocumentDto source = refCall.result().value().stream()
+                    .filter(d -> String.valueOf(d.id()).equals(storedId))
+                    .findFirst().orElse(null);
+            if (source == null) {
+                sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                        Intent.CREATE_DOCUMENT.name(), null, null);
+                return "Черновик в банке не найден — назовите сумму и контрагента.";
+            }
+            String cpName = source.attribute("COMMON_COLUMNS_CONTRAGENT");
+            String cpUnp = source.attribute("COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER");
+            Long amount = parseDecimalMinor(source.attribute("COMMON_COLUMNS_AMOUNT"));
+            trace.finishStep(step, StepStatus.DONE);
+            sessions.update(sessionId, SessionState.AWAITING_INTENT,
+                    Intent.CREATE_DOCUMENT.name(), null, null);
+            Map<String, String> slots = new java.util.LinkedHashMap<>();
+            slots.put("clientId", String.valueOf(refClientId));
+            slots.put("counterpartyName", cpName);
+            slots.put("counterpartyUnp", cpUnp);
+            if (amount != null) {
+                slots.put("amountMinor", String.valueOf(amount));
+            }
+            if (source.attribute("COMMON_COLUMNS_DOC_DATE") != null
+                    && !source.attribute("COMMON_COLUMNS_DOC_DATE").isBlank()) {
+                slots.put("dateFrom", toIsoDate(source.attribute("COMMON_COLUMNS_DOC_DATE")));
+            }
+            slots.put("docDateSource", "copy");
+            return onCreateDocument(sessionId, new IntentRequest(Intent.CREATE_DOCUMENT,
+                    slots, 0.9, "оплати черновик " + storedId), userMessageId);
+        }
+        long mainStep = trace.startStep(sessionId, Intent.CREATE_DOCUMENT.name(),
                 BankApiPort.OP_DOCUMENT_CREATE);
-        try (TraceService.StepScope scope = trace.openStep(step)) {
+        try (TraceService.StepScope scope = trace.openStep(mainStep)) {
             if (bankApi == null) {
-                return apiNotWired(sessionId, Intent.CREATE_DOCUMENT, step);
+                return apiNotWired(sessionId, Intent.CREATE_DOCUMENT, mainStep);
             }
             long clientId = resolveClientId(request, sessionId, Intent.CREATE_DOCUMENT);
             String cpName = firstSlot(request, "counterpartyName", "recipientName");
@@ -1358,7 +1487,7 @@ public class AgentOrchestrator {
             if (cpName == null && cpUnp == null && refNumber != null) {
                 ApiCall<List<DocumentDto>> refCall = callApiWithRetry(sessionId,
                         Intent.CREATE_DOCUMENT, BankApiPort.OP_DOCUMENTS,
-                        () -> bankApi.getDocuments(clientId, DocumentFilter.all()), step);
+                        () -> bankApi.getDocuments(clientId, DocumentFilter.all()), mainStep);
                 if (!refCall.result().isOk()) {
                     return apiFailure(sessionId, Intent.CREATE_DOCUMENT, refCall, "документов");
                 }
@@ -1368,7 +1497,7 @@ public class AgentOrchestrator {
                                 || needle.equals(String.valueOf(d.id())))
                         .findFirst();
                 if (ref.isEmpty()) {
-                    trace.finishStep(step, StepStatus.SKIPPED_NEEDS_INPUT);
+                    trace.finishStep(mainStep, StepStatus.SKIPPED_NEEDS_INPUT);
                     sessions.update(sessionId, SessionState.AWAITING_PAYMENT_DETAILS,
                             Intent.CREATE_DOCUMENT.name(),
                             "Документ-образец не найден.", "document.details");
@@ -1386,7 +1515,7 @@ public class AgentOrchestrator {
             boolean haveAmount = amount != null && amount > 0;
             if (!haveCounterparty || !haveAmount) {
                 // Спрашиваем только то, чего не хватает; названное — не переспрашиваем.
-                trace.finishStep(step, StepStatus.SKIPPED_NEEDS_INPUT);
+                trace.finishStep(mainStep, StepStatus.SKIPPED_NEEDS_INPUT);
                 String recognized = "";
                 if (haveAmount) {
                     recognized = " Сумму " + formatMoney(amount, "BYN") + " уже записал.";
@@ -1412,7 +1541,7 @@ public class AgentOrchestrator {
             final String resolvedCpUnp = cpUnp;
             ApiCall<List<CounterpartyDto>> cpCall = callApiWithRetry(sessionId,
                     Intent.CREATE_DOCUMENT, BankApiPort.OP_COUNTERPARTIES,
-                    () -> bankApi.getCounterparties(clientId, resolvedCpUnp, resolvedCpName), step);
+                    () -> bankApi.getCounterparties(clientId, resolvedCpUnp, resolvedCpName), mainStep);
             if (!cpCall.result().isOk()) {
                 return apiFailure(sessionId, Intent.CREATE_DOCUMENT, cpCall, "контрагентов");
             }
@@ -1441,13 +1570,13 @@ public class AgentOrchestrator {
             CounterpartyDto counterparty = matches.get(0);
 
             ApiCall<ClientDto> clientCall = callApiWithRetry(sessionId, Intent.CREATE_DOCUMENT,
-                    BankApiPort.OP_CLIENT_GET, () -> bankApi.getClient(clientId), step);
+                    BankApiPort.OP_CLIENT_GET, () -> bankApi.getClient(clientId), mainStep);
             if (!clientCall.result().isOk()) {
                 return apiFailure(sessionId, Intent.CREATE_DOCUMENT, clientCall, "клиента");
             }
             ClientDto client = clientCall.result().value();
             if (client.accounts() == null || client.accounts().isEmpty()) {
-                trace.finishStep(step, StepStatus.SKIPPED_NEEDS_INPUT);
+                trace.finishStep(mainStep, StepStatus.SKIPPED_NEEDS_INPUT);
                 sessions.update(sessionId, SessionState.AWAITING_CLARIFICATION,
                         Intent.CREATE_DOCUMENT.name(), "У клиента нет счетов.", "document.account");
                 return "У клиента нет открытых счетов — платёжный документ создать нельзя.";
@@ -1456,7 +1585,7 @@ public class AgentOrchestrator {
             String account;
             if (requestedAccount != null) {
                 if (!client.accounts().contains(requestedAccount)) {
-                    trace.finishStep(step, StepStatus.SKIPPED_NEEDS_INPUT);
+                    trace.finishStep(mainStep, StepStatus.SKIPPED_NEEDS_INPUT);
                     sessions.update(sessionId, SessionState.AWAITING_CLARIFICATION,
                             Intent.CREATE_DOCUMENT.name(), "Счёт не принадлежит клиенту.",
                             "document.account");
@@ -1506,7 +1635,7 @@ public class AgentOrchestrator {
                                     bankApiProps == null ? "MOBILE_CLIENT" : bankApiProps.getServiceType(),
                                     bankApiProps == null ? 30700047L : bankApiProps.getCustomerCreatorId()),
                             createKey),
-                    step);
+                    mainStep);
             if (!createCall.result().isOk()) {
                 return apiFailure(sessionId, Intent.CREATE_DOCUMENT, createCall, "черновик документа");
             }
@@ -1776,6 +1905,19 @@ public class AgentOrchestrator {
             return false;
         }
         return null;
+    }
+
+    /** «08.11.2026» → ISO-дата (2026-11-08); иначе как есть. */
+    private static String toIsoDate(String raw) {
+        if (raw != null && raw.length() == 10 && raw.indexOf('.') > 0) {
+            try {
+                return LocalDate.parse(raw,
+                        java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")).toString();
+            } catch (DateTimeParseException e) {
+                return raw;
+            }
+        }
+        return raw;
     }
 
     private LocalDate parseDate(String raw) {

@@ -404,6 +404,89 @@ class DocumentFlowDbTest extends EmbeddedPostgresBase {
         assertEquals(SessionState.AWAITING_INTENT, state(chat));
     }
 
+    // ==================== Wave: избранные/сумма/подсказка «оплати черновик» ====================
+
+    @Test
+    void favoriteFilterReturnsOnlyFavorites() {
+        ClientDto client = randomClient();
+        long favorites = dataset.documents(client.id()).stream()
+                .filter(DocumentDto::isFavorite).count();
+        String chat = "fav-" + UUID.randomUUID();
+
+        String reply = orchestrator.handle("web", chat, intent(Intent.LIST_DOCUMENTS,
+                Map.of("clientId", String.valueOf(client.id()), "isFavorite", "true")));
+
+        if (favorites == 0) {
+            assertTrue(reply.contains("нет"), reply);
+            return;
+        }
+        assertTrue(reply.contains("Нашёл документов: " + favorites), reply);
+        assertFalse(reply.contains("не избранный"), reply);
+    }
+
+    @Test
+    void amountFilterCountsDocumentsAboveLimit() {
+        ClientDto client = randomClient();
+        // Суммы в атрибутах — «38297.22»; порог в минорных (модель считает в копейках).
+        long above = dataset.documents(client.id()).stream()
+                .map(d -> d.attribute("COMMON_COLUMNS_AMOUNT"))
+                .filter(java.util.Objects::nonNull)
+                .map(s -> s.replace(" ", "").replace(",", "."))
+                .filter(s -> s.matches("\\d+(\\.\\d{1,2})?"))
+                .mapToLong(s -> {
+                    String[] p = s.split("\\.");
+                    long frac = p.length > 1 ? Long.parseLong(p[1].length() == 1 ? p[1] + "0" : p[1]) : 0;
+                    return Long.parseLong(p[0]) * 100 + frac;
+                })
+                .filter(v -> v > 20_000_00L).count();
+        String chat = "amount-" + UUID.randomUUID();
+
+        String reply = orchestrator.handle("web", chat, intent(Intent.LIST_DOCUMENTS,
+                Map.of("clientId", String.valueOf(client.id()),
+                        "amountLimit", "2000000", "amountCompare", "больше")));
+
+        assertTrue(reply.contains("с суммой больше 20 000,00 BYN: " + above), reply);
+    }
+
+    @Test
+    void newestDraftOfferedForSignatureAndYesCreatesDocument() {
+        ClientDto client = randomClient();
+        // Берём документ-черновик (17000), контрагент которого есть в справочнике клиента.
+        DocumentDto draft = dataset.documents(client.id()).stream()
+                .filter(d -> d.status().id() == 17000)
+                .filter(d -> d.attribute("COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER") != null
+                        && dataset.counterparties(client.id()).stream().anyMatch(c ->
+                                c.unp().equals(d.attribute(
+                                        "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER"))))
+                .findFirst().orElse(null);
+        if (draft == null) {
+            return; // у клиента нет черновиков — кейс неприменим
+        }
+        String cp = draft.attribute("COMMON_COLUMNS_CONTRAGENT");
+        String chat = "pay-draft-" + UUID.randomUUID();
+
+        String offer = orchestrator.handle("web", chat, intent(Intent.LIST_DOCUMENTS,
+                Map.of("clientId", String.valueOf(client.id()), "counterpartyName", cp)));
+        assertTrue(offer.contains("Подписать и исполнить"), offer);
+        String pending = sessions.find(sessionId(chat)).orElseThrow().pendingStep();
+        assertTrue(pending.startsWith("pay.draft:"), pending);
+
+        String yes = orchestrator.handle("web", chat, intent(Intent.CONFIRM_PAYMENT,
+                Map.of("answer", "да")));
+        assertTrue(yes.contains("Черновик документа № AI-"), yes);
+        assertTrue(yes.contains(cp), "контрагент из черновика: " + yes);
+        assertEquals(SessionState.AWAITING_CONFIRMATION, state(chat));
+
+        // «нет» на предложение подписать найденный черновик — ничего не создаёт
+        String chatNo = "pay-draft-no-" + UUID.randomUUID();
+        orchestrator.handle("web", chatNo, intent(Intent.LIST_DOCUMENTS,
+                Map.of("clientId", String.valueOf(client.id()), "counterpartyName", cp)));
+        String no = orchestrator.handle("web", chatNo, intent(Intent.CONFIRM_PAYMENT,
+                Map.of("answer", "нет")));
+        assertTrue(no.contains("не создаю"), no);
+        assertEquals(SessionState.AWAITING_INTENT, state(chatNo));
+    }
+
     private UUID sessionId(String chat) {
         return jdbc.queryForObject("SELECT id FROM chat_session WHERE external_chat_id = ?",
                 UUID.class, chat);
