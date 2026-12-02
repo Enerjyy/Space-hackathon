@@ -40,6 +40,69 @@ TELEGRAM_BOT_TOKEN=<token> docker compose up -d --no-deps --force-recreate banks
 > Без `TELEGRAM_BOT_TOKEN` Telegram-канал просто не запустится — это нормально для
 > проверки сборки/тестов. Для живого демо токен обязателен.
 
+## Запуск на своём устройстве (с нуля)
+
+Требования: **Docker Desktop** (запущенный), **Java 21**, ~6 ГБ свободной RAM
+под модель, ~5 ГБ диска.
+
+### Вариант A — Ollama на хосте (рекомендуется, работает на macOS/Windows)
+
+```bash
+# 1. Склонировать и собрать (Gradle wrapper 9.8.2 скачается сам)
+git clone <repo-url> && cd "hackathon proj"
+cd bankService && ./gradlew build -x test && cd ..
+
+# 2. Установить Ollama (https://ollama.com) и один раз скачать модель (~4,7 ГБ)
+ollama pull qwen2.5:7b-instruct
+
+# 3. Указать агенту хостовую Ollama
+cat > .env <<'EOF'
+LLM_BASE_URL=http://host.docker.internal:11434
+# по желанию: TELEGRAM_BOT_TOKEN=<токен бота>
+EOF
+
+# 4. Поднять стек и дождаться готовности
+docker compose up -d --build
+docker compose logs -f bankservice   # ждём «Started BankServiceApplication» и «Веб-канал запущен»
+
+# 5. Проверка
+curl http://localhost:90/api/chat/conversations   # → 200, откройте http://localhost:90
+```
+
+> **Linux:** `host.docker.internal` из коробки не работает — добавьте в сервис
+> `bankservice` в `docker-compose.yml` строку `extra_hosts: ["host.docker.internal:host-gateway"]`,
+> или укажите IP хоста в docker-сети.
+
+### Вариант B — всё в контейнерах (полностью автономно)
+
+Ollama уже есть в compose (сервис `ollama`, порт наружу не публикуется — ADR-1):
+
+```bash
+# .env НЕ создаём — по умолчанию LLM_BASE_URL=http://ollama:11434
+docker compose up -d --build
+
+# Скачать модель В контейнер (один раз; нужен доступ к registry.ollama.ai из Docker)
+docker compose exec ollama ollama pull qwen2.5:7b-instruct
+
+docker compose logs -f bankservice   # дождаться старта
+```
+
+> На некоторых сетях pull из контейнера падает (`Error: EOF` — реестр недоступен).
+> Тогда используйте вариант A. Проверить: `docker compose exec ollama ollama list`.
+
+### Проверка, что LLM работает
+
+В чате напишите что-нибудь свободным текстом («найди документы Ромашки»). Если
+увидите «Сейчас не могу разобрать сообщение…» с причиной — агент честно скажет,
+что именно не так (модель не загружена → `ollama pull …`; сервис не отвечает →
+запустите Ollama). Подробности — в логах: `docker compose logs bankservice`.
+
+### Тесты (Docker не нужен)
+
+```bash
+cd bankService && ./gradlew test   # embedded PostgreSQL 16, ~1274 теста
+```
+
 ## Переключение режимов сбоев (для демо)
 
 Режимы мока: `happy` (всё работает), `empty` (пустой поиск), `error500` (банк
