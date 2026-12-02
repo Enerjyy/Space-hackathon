@@ -195,6 +195,19 @@ public class AgentOrchestrator {
             NluNormalizer.Norm norm = NluNormalizer.normalize(text);
             boolean control = NluCache.isControlPhrase(norm.compact());
 
+            // --- Детерминированный bypass: явное «да/нет» при ожидающем
+            //     подтверждении не должно зависеть от модели (инвариант 1). ---
+            if (control && isAwaitingConfirmation(sessionId)) {
+                String answer = norm.compact().matches("нет|no|отмена|отменить|отказ|отказываюсь")
+                        ? "нет" : "да";
+                trace.recordEvidence("nlu.bypass", answer, FactSource.USER_INPUT, "rule:control-phrase");
+                trace.recordEvidence("intent", Intent.CONFIRM_PAYMENT.name(),
+                        FactSource.USER_INPUT, "rule:control-phrase");
+                trace.recordEvidence("slot.answer", answer, FactSource.USER_INPUT, messageOrigin(userMessageId));
+                trace.finishStep(step, StepStatus.DONE);
+                return new IntentRequest(Intent.CONFIRM_PAYMENT, Map.of("answer", answer), 1.0, text);
+            }
+
             // --- Шаги 2–3: точный кэш (0 вызовов LLM) ---
             if (cache != null && !control) {
                 Optional<NluCache.Cached> hit = cache.lookupGlobal(norm.compact());
@@ -256,6 +269,19 @@ public class AgentOrchestrator {
             writeMetricsStep(sessionId);
             return result.request();
         }
+    }
+
+    /**
+     * Сессия ждёт подтверждения (платёжного или документного): pending_step
+     * содержит document.sign / payment.confirm — явные «да/нет» обрабатываются
+     * детерминированно, без вызова модели.
+     */
+    private boolean isAwaitingConfirmation(UUID sessionId) {
+        return sessions.find(sessionId)
+                .map(s -> s.pendingStep() != null
+                        && (s.pendingStep().startsWith("document.sign")
+                            || s.pendingStep().startsWith("payment.confirm")))
+                .orElse(false);
     }
 
     /** Зафиксировать попадание кэша: evidence CACHE_HIT, метрики, шаг nlu.cache. */

@@ -87,6 +87,24 @@ public class NluExtractor {
 
     // ==================== разбор вывода модели ====================
 
+    /**
+     * Модель периодически «додумывает» dateFrom/dateTo (например, подставляет
+     * «сегодня» без упоминания даты в тексте) — для LIST_* это ломает результат.
+     * Допускаем только даты, буквально присутствующие в тексте пользователя
+     * (YYYY-MM-DD или DD.MM.YYYY / DD.MM.YY).
+     */
+    private static final java.util.regex.Pattern DATE_IN_TEXT = java.util.regex.Pattern.compile(
+            "\\d{4}-\\d{2}-\\d{2}|\\d{2}\\.\\d{2}(\\.\\d{2,4})?");
+
+    private void sanitizeDateSlots(Map<String, String> slots, String rawText) {
+        boolean hasDateInText = DATE_IN_TEXT.matcher(rawText == null ? "" : rawText).find();
+        if (hasDateInText) {
+            return;
+        }
+        slots.remove("dateFrom");
+        slots.remove("dateTo");
+    }
+
     private IntentRequest parse(String modelOutput, String rawText) {
         try {
             String json = extractJson(modelOutput);
@@ -107,6 +125,7 @@ public class NluExtractor {
                 log.info("NLU: невалидный intent '{}' или низкая confidence {} -> AMBIGUOUS", intentRaw, confidence);
                 return ambiguous(rawText);
             }
+            sanitizeDateSlots(slots, rawText);
             return new IntentRequest(Intent.valueOf(intentRaw), slots, confidence, rawText);
         } catch (Exception e) {
             log.warn("NLU: невалидный вывод модели -> AMBIGUOUS: {}", e.getMessage());
