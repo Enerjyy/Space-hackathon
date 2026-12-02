@@ -9,6 +9,8 @@ import com.enerjy.bankService.bank.api.DocumentFilter;
 import com.enerjy.bankService.bank.api.DocumentIdResponse;
 import com.enerjy.bankService.bank.api.PatchDocumentRequest;
 import com.enerjy.bankService.bank.api.SignDocumentRequest;
+import com.enerjy.bankService.bank.api.UniversalSearchRequest;
+import com.enerjy.bankService.bank.api.UniversalSearchResponse;
 import com.enerjy.bankService.mockbank.MockBankProperties;
 import com.enerjy.bankService.mockbank.MockModeService;
 import lombok.RequiredArgsConstructor;
@@ -289,6 +291,50 @@ public class BankApiService {
         if (request.signature() == null || request.signature().isBlank()) {
             throw BankApiException.badRequest("VALIDATION_ERROR", "signature обязательна");
         }
+    }
+
+    // ==================== универсальный поиск (ADR-17) ====================
+
+    /**
+     * Нечёткий поиск по неполному запросу: ILIKE '%…%' в SQL по колонкам и
+     * значениям JSONB attributes. Пустой q → 400 в формате архива; режимы
+     * сбоев сохранены (EMPTY → пустой список, ERROR500/FLAKY → 500).
+     */
+    public UniversalSearchResponse search(UniversalSearchRequest request) {
+        if (request == null || request.q() == null || request.q().isBlank()) {
+            throw BankApiException.badRequest("VALIDATION_ERROR",
+                    "q обязателен: непустая строка до 256 символов");
+        }
+        guard("bankapi.search");
+        if (mode.modeFor("bankapi.search") == MockBankProperties.Mode.EMPTY) {
+            return UniversalSearchResponse.empty();
+        }
+        Set<String> types = request.effectiveTypes();
+        int limit = request.effectiveLimit();
+        String pattern = likePattern(request.q().trim());
+        List<UniversalSearchResponse.Match> matches = new ArrayList<>();
+        if (types.contains(UniversalSearchRequest.TYPE_DOCUMENT)) {
+            matches.addAll(repo.searchDocuments(pattern, limit));
+        }
+        if (types.contains(UniversalSearchRequest.TYPE_COUNTERPARTY)) {
+            matches.addAll(repo.searchCounterparties(pattern, limit));
+        }
+        if (types.contains(UniversalSearchRequest.TYPE_CLIENT)) {
+            matches.addAll(repo.searchClients(pattern, limit));
+        }
+        if (types.contains(UniversalSearchRequest.TYPE_ACCOUNT)) {
+            matches.addAll(repo.searchAccounts(pattern, limit));
+        }
+        if (matches.size() > limit) {
+            matches = matches.subList(0, limit);
+        }
+        return new UniversalSearchResponse(matches);
+    }
+
+    /** '%…%' с экранированием % _ \ внутри запроса пользователя. */
+    private static String likePattern(String q) {
+        String escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return "%" + escaped + "%";
     }
 
     // ==================== админ: отклонение ====================

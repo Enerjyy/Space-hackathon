@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -38,6 +39,14 @@ public class BankApiExceptionHandler {
                                                             HttpServletRequest request) {
         String message = "Некорректный параметр '" + e.getName() + "': " + e.getValue();
         return ResponseEntity.badRequest().body(body(400, "BAD_REQUEST", message, request.getRequestURI()));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> unreadable(HttpMessageNotReadableException e,
+                                                          HttpServletRequest request) {
+        return ResponseEntity.badRequest().body(body(400, "BAD_REQUEST",
+                "Некорректное тело запроса: " + e.getMostSpecificCause().getMessage(),
+                request.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)

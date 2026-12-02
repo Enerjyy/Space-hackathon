@@ -6,6 +6,8 @@ import com.enerjy.bankService.bank.api.ClientDto;
 import com.enerjy.bankService.bank.api.CounterpartyDto;
 import com.enerjy.bankService.bank.api.DocumentDto;
 import com.enerjy.bankService.bank.api.DocumentFilter;
+import com.enerjy.bankService.bank.api.UniversalSearchMatches;
+import com.enerjy.bankService.bank.api.UniversalSearchResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -29,6 +31,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+
+import static com.enerjy.bankService.bank.api.UniversalSearchMatches.fold;
 
 /**
  * Хранилище нового API банка (mb_clients/.../mb_documents).
@@ -264,6 +268,94 @@ public class BankApiRepository {
                 (Long) rs.getObject("post_client_creator_id"),
                 rs.getString("service_type"),
                 rs.getBoolean("is_favorite"));
+    }
+
+    // ==================== универсальный поиск (ADR-17) ====================
+
+    /**
+     * Документы по значениям JSONB attributes (назначение, номер, контрагент,
+     * УНП/счёт/банк контрагента, DOC_REFERENCE) — ILIKE '%…%' в SQL. Регистр
+     * сворачивается через fold (translate+lower) — не зависит от локали БД.
+     */
+    public List<UniversalSearchResponse.Match> searchDocuments(String pattern, int limit) {
+        String inList = UniversalSearchMatches.SEARCHABLE_DOCUMENT_ATTRIBUTES.stream()
+                .map(name -> "'" + name + "'")
+                .collect(java.util.stream.Collectors.joining(", "));
+        String value = "a->>'value'";
+        List<Long> ids = jdbc.query("""
+                        SELECT DISTINCT d.id FROM mb_documents d
+                        WHERE EXISTS (SELECT 1 FROM jsonb_array_elements(d.attributes) a
+                                      WHERE %s ILIKE %s ESCAPE '\\'
+                                        AND a->>'enumName' IN (%s))
+                        ORDER BY d.id
+                        LIMIT ?
+                        """.formatted(fold(value), fold("?"), inList),
+                (rs, n) -> rs.getLong("id"), pattern, limit);
+        return ids.stream()
+                .map(this::findDocumentById)
+                .flatMap(Optional::stream)
+                .map(UniversalSearchMatches::document)
+                .toList();
+    }
+
+    /** Контрагенты (имя, УНП, счёт, банк) — ILIKE '%…%' в SQL. */
+    public List<UniversalSearchResponse.Match> searchCounterparties(String pattern, int limit) {
+        return jdbc.query("""
+                        SELECT counterparty_id, name, unp, account, bank, bic
+                        FROM mb_counterparties
+                        WHERE %s ILIKE %s ESCAPE '\\'
+                           OR %s ILIKE %s ESCAPE '\\'
+                           OR %s ILIKE %s ESCAPE '\\'
+                           OR %s ILIKE %s ESCAPE '\\'
+                        ORDER BY counterparty_id, account
+                        LIMIT ?
+                        """.formatted(fold("name"), fold("?"),
+                        fold("unp"), fold("?"), fold("account"), fold("?"),
+                        fold("bank"), fold("?")),
+                (rs, n) -> UniversalSearchMatches.counterparty(new CounterpartyDto(
+                        rs.getString("counterparty_id"), rs.getString("name"),
+                        rs.getString("unp"), rs.getString("account"),
+                        rs.getString("bank"), rs.getString("bic"))),
+                pattern, pattern, pattern, pattern, limit);
+    }
+
+    /** Клиенты (имя, УНП) — ILIKE '%…%' в SQL. */
+    public List<UniversalSearchResponse.Match> searchClients(String pattern, int limit) {
+        List<Long> ids = jdbc.query("""
+                        SELECT id FROM mb_clients
+                        WHERE %s ILIKE %s ESCAPE '\\' OR %s ILIKE %s ESCAPE '\\'
+                        ORDER BY id
+                        LIMIT ?
+                        """.formatted(fold("name"), fold("?"), fold("unp"), fold("?")),
+                (rs, n) -> rs.getLong("id"), pattern, pattern, limit);
+        return ids.stream()
+                .map(this::findClient)
+                .flatMap(Optional::stream)
+                .map(UniversalSearchMatches::client)
+                .toList();
+    }
+
+    /** Счета по номеру (клиентские счета + балансы) — ILIKE '%…%' в SQL. */
+    public List<UniversalSearchResponse.Match> searchAccounts(String pattern, int limit) {
+        record AccountRow(String accountNumber, long clientId) {
+        }
+        List<AccountRow> rows = jdbc.query("""
+                        SELECT account_number, MIN(client_id) AS client_id FROM (
+                            SELECT account_number, client_id FROM mb_client_accounts
+                            UNION ALL
+                            SELECT account_number, client_id FROM mb_balances
+                        ) t
+                        WHERE %s ILIKE %s ESCAPE '\\'
+                        GROUP BY account_number
+                        ORDER BY account_number
+                        LIMIT ?
+                        """.formatted(fold("account_number"), fold("?")),
+                (rs, n) -> new AccountRow(rs.getString("account_number"), rs.getLong("client_id")),
+                pattern, limit);
+        return rows.stream()
+                .map(row -> UniversalSearchMatches.account(row.accountNumber(), row.clientId(),
+                        findBalance(row.accountNumber()).orElse(null)))
+                .toList();
     }
 
     // ==================== запись ====================

@@ -38,6 +38,7 @@ public class MockModeService {
             case "bankapi.documents.create" -> "document-create";
             case "bankapi.documents.patch" -> "document-patch";
             case "bankapi.documents.sign" -> "document-sign";
+            case "bankapi.search" -> "universal-search";
             default -> operation;
         };
     }

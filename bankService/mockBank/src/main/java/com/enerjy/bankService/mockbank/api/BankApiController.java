@@ -9,6 +9,8 @@ import com.enerjy.bankService.bank.api.DocumentFilter;
 import com.enerjy.bankService.bank.api.DocumentIdResponse;
 import com.enerjy.bankService.bank.api.PatchDocumentRequest;
 import com.enerjy.bankService.bank.api.SignDocumentRequest;
+import com.enerjy.bankService.bank.api.UniversalSearchRequest;
+import com.enerjy.bankService.bank.api.UniversalSearchResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -105,5 +107,15 @@ public class BankApiController {
             @RequestBody SignDocumentRequest request,
             @RequestHeader(value = "X-Idempotency-Key", required = false) String idempotencyKey) {
         return service.signDocument(id, documentId, request, idempotencyKey);
+    }
+
+    /**
+     * Нечёткий поиск по неполному запросу (ADR-17): ILIKE '%…%' в SQL по
+     * документам (включая значения JSONB attributes), контрагентам, клиентам,
+     * счетам. Пустой q → 400 в формате архива.
+     */
+    @PostMapping("/search")
+    public UniversalSearchResponse search(@RequestBody UniversalSearchRequest request) {
+        return service.search(request);
     }
 }
