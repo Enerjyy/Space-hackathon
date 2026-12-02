@@ -71,7 +71,17 @@ public class NluValidator {
         if (llm == null || !llm.isConfigured() || candidates == null || candidates.isEmpty()) {
             return Verdict.unsure();
         }
-        String user = buildUserPrompt(rawText, candidates);
+        // Детерминированный предохранитель (инвариант 2 — решает код, не модель):
+        // кандидат другого ТИПА объекта («операция» vs «документ» vs «баланс»)
+        // не может быть REUSE, даже если дешёвая модель ошиблась — как в случае
+        // «дай последнюю операцию альфа» vs «найди последний документ альфа».
+        List<NluCache.Candidate> allowed = candidates.stream()
+                .filter(c -> !categoryConflicts(c.intent(), rawText))
+                .toList();
+        if (allowed.isEmpty()) {
+            return Verdict.different();
+        }
+        String user = buildUserPrompt(rawText, allowed);
         String modelOutput;
         try {
             modelOutput = llm.completeJson(prompts.cacheValidatorSystem(), user);
@@ -79,7 +89,31 @@ public class NluValidator {
             log.warn("NLU-валидатор: модель недоступна -> UNSURE (fallback на полный разбор): {}", e.getMessage());
             return Verdict.unsure();
         }
-        return parse(modelOutput, candidates.size());
+        Verdict verdict = parse(modelOutput, allowed.size());
+        if (verdict.isReuse()
+                && categoryConflicts(allowed.get(verdict.index()).intent(), rawText)) {
+            return Verdict.different();
+        }
+        return verdict;
+    }
+
+    /**
+     * Конфликт категории: интент кандидата относится к другому типу объекта,
+     * чем названный в новом тексте. Только грубые однозначные слова — спорные
+     * случаи решает модель.
+     */
+    static boolean categoryConflicts(Intent intent, String rawText) {
+        String t = rawText == null ? "" : rawText.toLowerCase(java.util.Locale.ROOT)
+                .replace('ё', 'е');
+        boolean doc = t.contains("документ");
+        boolean txn = t.contains("операци") || t.contains("транзакц") || t.contains("платеж");
+        boolean balance = t.contains("баланс") || t.contains("остаток");
+        return switch (intent) {
+            case SEARCH_TXNS -> (doc && !txn) || balance;
+            case LIST_DOCUMENTS, DOCUMENT_STATUS, CREATE_DOCUMENT -> (txn && !doc) || balance;
+            case BALANCE -> !balance && (doc || txn);
+            default -> false;
+        };
     }
 
     private String buildUserPrompt(String rawText, List<NluCache.Candidate> candidates) {
