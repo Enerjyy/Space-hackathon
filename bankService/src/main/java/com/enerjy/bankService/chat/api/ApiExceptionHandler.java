@@ -19,6 +19,13 @@ import java.util.Map;
 @Slf4j
 public class ApiExceptionHandler {
 
+    @ExceptionHandler(ChatController.InvalidMessageException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidMessage(ChatController.InvalidMessageException ex, HttpServletRequest request) {
+        log.warn("Invalid message: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.of("VALIDATION_ERROR", ex.getMessage()));
+    }
+
     @ExceptionHandler(ChatController.ConversationNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleChatConversationNotFound(ChatController.ConversationNotFoundException ex, HttpServletRequest request) {
         log.warn("Conversation not found: {}", ex.getMessage());

@@ -1,5 +1,6 @@
 package com.enerjy.bankService.chat.api;
 
+import com.enerjy.bankService.chat.config.ChatProperties;
 import com.enerjy.bankService.chat.dto.CreateAssistantMessageRequest;
 import com.enerjy.bankService.chat.dto.ErrorResponse;
 import com.enerjy.bankService.chat.dto.MessageDto;
@@ -24,6 +25,7 @@ import java.util.UUID;
 public class InternalMessageController {
     private final ChatService chatService;
     private final KeyboardService keyboardService;
+    private final ChatProperties chatProperties;
 
     @Value("${chat.internal-token:}")
     private String internalToken;
@@ -43,7 +45,9 @@ public class InternalMessageController {
             }
         }
 
-        var conversationOpt = chatService.findConversation(id, "internal");
+        // Internal-канал уже авторизован токеном и работает от имени системы,
+        // поэтому диалог не фильтруется по пользователю.
+        var conversationOpt = chatService.findConversation(id);
         if (conversationOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ErrorResponse.of("CONVERSATION_NOT_FOUND", "Conversation not found"));
@@ -94,7 +98,7 @@ public class InternalMessageController {
                                     .body(ErrorResponse.of("VALIDATION_ERROR", "Link button requires href"));
                         }
                         try {
-                            keyboardService.validateLinkButton(btn.href(), List.of()); // allowedHosts will be checked in service
+                            keyboardService.validateLinkButton(btn.href(), chatProperties.getAllowedLinkHosts());
                         } catch (KeyboardService.InvalidLinkException e) {
                             return ResponseEntity.badRequest()
                                     .body(ErrorResponse.of("VALIDATION_ERROR", e.getMessage()));

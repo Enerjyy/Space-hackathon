@@ -22,13 +22,13 @@ public class KeyboardService {
     private final ObjectMapper objectMapper;
 
     public boolean isButtonPressed(ChatMessage message, String buttonId) {
-        return buttonPressRepository.existsByMessageIdAndButtonId(message, buttonId);
+        return buttonPressRepository.existsByMessageAndButtonId(message, buttonId);
     }
 
     @Transactional
     public void markButtonPressed(ChatMessage message, String buttonId, String userId) {
         // Check if already pressed
-        if (buttonPressRepository.existsByMessageIdAndButtonId(message, buttonId)) {
+        if (buttonPressRepository.existsByMessageAndButtonId(message, buttonId)) {
             throw new ButtonAlreadyPressedException("Button already pressed: " + buttonId);
         }
 

@@ -19,7 +19,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles({"test", "mock"})
 @Transactional
 class KeyboardServiceTest {
 
@@ -64,7 +64,7 @@ class KeyboardServiceTest {
         assertEquals("btn1", reloaded.getSelectedButtonId());
 
         // Check button press recorded
-        assertTrue(buttonPressRepository.existsByMessageIdAndButtonId(msg, "btn1"));
+        assertTrue(buttonPressRepository.existsByMessageAndButtonId(msg, "btn1"));
     }
 
     @Test
@@ -83,13 +83,14 @@ class KeyboardServiceTest {
                 .status(com.enerjy.bankService.chat.domain.MessageStatus.DONE)
                 .createdAt(Instant.now())
                 .build();
-        msg = messageRepository.save(msg);
+        ChatMessage saved = messageRepository.save(msg);
+        final ChatMessage msgFinal = saved;
 
-        keyboardService.markButtonPressed(msg, "btn1", "user1");
+        keyboardService.markButtonPressed(msgFinal, "btn1", "user1");
 
         // Second press should throw
         assertThrows(KeyboardService.ButtonAlreadyPressedException.class, () -> 
-            keyboardService.markButtonPressed(msg, "btn1", "user1"));
+            keyboardService.markButtonPressed(msgFinal, "btn1", "user1"));
     }
 
     @Test

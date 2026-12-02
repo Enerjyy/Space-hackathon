@@ -9,13 +9,12 @@ import com.enerjy.bankService.chat.repo.ChatMessageRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -27,8 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Transactional
+@ActiveProfiles({"test", "mock"})
 class ChatApiTest {
 
     @Autowired
@@ -119,23 +117,26 @@ class ChatApiTest {
         String convResponse = convResult.getResponse().getContentAsString();
         var convDto = objectMapper.readValue(convResponse, ConversationDto.class);
 
-        // Send message and collect SSE events
-        MvcResult result = mockMvc.perform(post("/api/chat/messages")
+        // Send message and collect SSE events (дожидаемся завершения async-dispatch)
+        MvcResult asyncResult = mockMvc.perform(post("/api/chat/messages")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .content("{\"conversationId\":\"" + convDto.id() + "\",\"text\":\"Привет\"}")
                 .header("X-User-Id", "test-user"))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        MvcResult result = mockMvc.perform(asyncDispatch(asyncResult))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Content-Type", "text/event-stream;charset=UTF-8"))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_EVENT_STREAM))
                 .andReturn();
 
         String sseResponse = result.getResponse().getContentAsString();
-        
-        // Parse SSE events
-        assertTrue(sseResponse.contains("event: start"));
-        assertTrue(sseResponse.contains("event: delta"));
-        assertTrue(sseResponse.contains("event: keyboard"));
-        assertTrue(sseResponse.contains("event: done"));
+
+        // Parse SSE events (Spring пишет "event:name" без пробела после двоеточия)
+        assertTrue(sseResponse.contains("event:start"));
+        assertTrue(sseResponse.contains("event:delta"));
+        assertTrue(sseResponse.contains("event:keyboard"));
+        assertTrue(sseResponse.contains("event:done"));
     }
 
     @Test
@@ -152,30 +153,36 @@ class ChatApiTest {
         var convDto = objectMapper.readValue(convResponse, ConversationDto.class);
 
         // Send first message to get keyboard
-        MvcResult result1 = mockMvc.perform(post("/api/chat/messages")
+        MvcResult async1 = mockMvc.perform(post("/api/chat/messages")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .content("{\"conversationId\":\"" + convDto.id() + "\",\"text\":\"Привет\"}")
                 .header("X-User-Id", "test-user"))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        MvcResult result1 = mockMvc.perform(asyncDispatch(async1))
                 .andExpect(status().isOk())
                 .andReturn();
 
         String sse1 = result1.getResponse().getContentAsString();
-        assertTrue(sse1.contains("event: keyboard"));
+        assertTrue(sse1.contains("event:keyboard"));
 
         // Now press callback button (balance)
-        MvcResult result2 = mockMvc.perform(post("/api/chat/messages/callback")
+        MvcResult async2 = mockMvc.perform(post("/api/chat/messages/callback")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .content("{\"conversationId\":\"" + convDto.id() + "\",\"callback\":\"balance\"}")
                 .header("X-User-Id", "test-user"))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        MvcResult result2 = mockMvc.perform(asyncDispatch(async2))
                 .andExpect(status().isOk())
                 .andReturn();
 
         String sse2 = result2.getResponse().getContentAsString();
-        assertTrue(sse2.contains("event: card"));
-        assertTrue(sse2.contains("event: keyboard"));
-        assertTrue(sse2.contains("event: done"));
+        assertTrue(sse2.contains("event:card"));
+        assertTrue(sse2.contains("event:keyboard"));
+        assertTrue(sse2.contains("event:done"));
     }
 
     @Test
@@ -192,22 +199,24 @@ class ChatApiTest {
         var convDto = objectMapper.readValue(convResponse, ConversationDto.class);
 
         // Send first message
-        mockMvc.perform(post("/api/chat/messages")
+        MvcResult firstAsync = mockMvc.perform(post("/api/chat/messages")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .content("{\"conversationId\":\"" + convDto.id() + "\",\"text\":\"Привет\"}")
                 .header("X-User-Id", "test-user"))
-                .andExpect(status().isOk())
+                .andExpect(request().asyncStarted())
                 .andReturn();
+        mockMvc.perform(asyncDispatch(firstAsync)).andExpect(status().isOk());
 
         // Press callback first time
-        mockMvc.perform(post("/api/chat/messages/callback")
+        MvcResult pressAsync = mockMvc.perform(post("/api/chat/messages/callback")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .content("{\"conversationId\":\"" + convDto.id() + "\",\"callback\":\"balance\"}")
                 .header("X-User-Id", "test-user"))
-                .andExpect(status().isOk())
+                .andExpect(request().asyncStarted())
                 .andReturn();
+        mockMvc.perform(asyncDispatch(pressAsync)).andExpect(status().isOk());
 
         // Press same callback again - should get 409
         MvcResult result = mockMvc.perform(post("/api/chat/messages/callback")
@@ -271,13 +280,14 @@ class ChatApiTest {
         var convDto = objectMapper.readValue(convResponse, ConversationDto.class);
 
         // Send a message
-        mockMvc.perform(post("/api/chat/messages")
+        MvcResult messageAsync = mockMvc.perform(post("/api/chat/messages")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .content("{\"conversationId\":\"" + convDto.id() + "\",\"text\":\"Привет\"}")
                 .header("X-User-Id", "test-user"))
-                .andExpect(status().isOk())
+                .andExpect(request().asyncStarted())
                 .andReturn();
+        mockMvc.perform(asyncDispatch(messageAsync)).andExpect(status().isOk());
 
         // Get messages
         MvcResult result = mockMvc.perform(get("/api/chat/conversations/" + convDto.id() + "/messages")

@@ -21,18 +21,18 @@ public class MockAssistantEngine implements AssistantEngine {
     public AssistantReply reply(ConversationContext ctx) {
         String input = ctx.userText();
         String callback = ctx.callbackPayload();
-        boolean isFirstMessage = ctx.history().isEmpty();
-        
+
         // Handle callback payloads
         if (callback != null) {
             return handleCallback(callback);
         }
-        
-        // Handle text messages
-        if (isFirstMessage || isGreeting(input)) {
+
+        // Явная команда важнее «первого сообщения»: «баланс» в первом же
+        // сообщении должен показать баланс, а не приветствие.
+        if (isGreeting(input)) {
             return greeting();
         }
-        
+
         if (containsAny(input, "баланс", "balance")) {
             return balance();
         }

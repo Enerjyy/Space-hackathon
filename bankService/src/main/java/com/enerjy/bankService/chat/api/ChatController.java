@@ -44,6 +44,9 @@ public class ChatController {
         String userId = getUserId(httpRequest);
         UUID conversationId = request.conversationId();
         String text = request.text().trim();
+        if (text.isEmpty()) {
+            throw new InvalidMessageException("Message text must not be blank");
+        }
 
         // Validate conversation
         var conversationOpt = chatService.findConversation(conversationId, userId);
@@ -147,7 +150,8 @@ public class ChatController {
             List<ChatMessage> messages = messageRepository.findByConversationIdOrderByCreatedAtAsc(conversationId);
             ChatMessage targetMessage = null;
             String targetButtonId = null;
-            
+            boolean alreadyPressed = false;
+
             for (int i = messages.size() - 1; i >= 0; i--) {
                 ChatMessage msg = messages.get(i);
                 if (msg.getRole() == com.enerjy.bankService.chat.domain.Role.ASSISTANT 
@@ -161,7 +165,11 @@ public class ChatController {
                                 .filter(btn -> "callback".equals(btn.kind()) && callback.equals(btn.payload()))
                                 .map(MessageDto.KeyboardButtonDto::id)
                                 .findFirst();
-                        if (pressedBtn.isPresent() && !keyboardService.isButtonPressed(msg, pressedBtn.get())) {
+                        if (pressedBtn.isPresent()) {
+                            if (keyboardService.isButtonPressed(msg, pressedBtn.get())) {
+                                alreadyPressed = true;
+                                continue;
+                            }
                             targetMessage = msg;
                             targetButtonId = pressedBtn.get();
                             break;
@@ -169,8 +177,11 @@ public class ChatController {
                     } catch (KeyboardService.ButtonNotFoundException ignored) {}
                 }
             }
-            
+
             if (targetMessage == null) {
+                if (alreadyPressed) {
+                    throw new ButtonAlreadyPressedException("Button already pressed: " + callback);
+                }
                 throw new ButtonNotFoundException("Callback button not found: " + callback);
             }
             
@@ -200,6 +211,10 @@ public class ChatController {
     private String getUserId(HttpServletRequest request) {
         String userId = request.getHeader("X-User-Id");
         return userId != null && !userId.isBlank() ? userId : "demo-user";
+    }
+
+    public static class InvalidMessageException extends RuntimeException {
+        public InvalidMessageException(String message) { super(message); }
     }
 
     public static class ConversationNotFoundException extends RuntimeException {

@@ -36,7 +36,9 @@ public class NluExtractor {
 
     private static final Set<String> KNOWN_INTENTS = Set.of(
             "SEARCH_TXNS", "CREATE_PAYMENT", "CONFIRM_PAYMENT", "CANCEL_PAYMENT",
-            "FORECAST", "EXPLAIN", "SMALL_TALK", "OUT_OF_SCOPE", "AMBIGUOUS");
+            "FORECAST", "BALANCE", "LIST_COUNTERPARTIES", "LIST_DOCUMENTS",
+            "DOCUMENT_STATUS", "CREATE_DOCUMENT",
+            "EXPLAIN", "SMALL_TALK", "OUT_OF_SCOPE", "AMBIGUOUS");
 
     private final LlmClient llm;
     private final PromptTemplates prompts;

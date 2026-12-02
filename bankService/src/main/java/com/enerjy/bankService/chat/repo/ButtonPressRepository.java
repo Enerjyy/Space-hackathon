@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Repository
 public interface ButtonPressRepository extends JpaRepository<ButtonPress, UUID> {
-    Optional<ButtonPress> findByMessageIdAndButtonId(ChatMessage messageId, String buttonId);
-    
-    boolean existsByMessageIdAndButtonId(ChatMessage messageId, String buttonId);
+    Optional<ButtonPress> findByMessageAndButtonId(ChatMessage message, String buttonId);
+
+    boolean existsByMessageAndButtonId(ChatMessage message, String buttonId);
 }

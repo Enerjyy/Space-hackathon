@@ -55,6 +55,11 @@ public class ChatService {
         return conversationRepository.findByIdAndUserId(id, userId);
     }
 
+    /** Поиск без привязки к пользователю — только для доверенного internal-канала. */
+    public Optional<Conversation> findConversation(UUID id) {
+        return conversationRepository.findById(id);
+    }
+
     @Transactional
     public ChatMessage createUserMessage(Conversation conversation, String text, String userId) {
         ChatMessage message = ChatMessage.builder()

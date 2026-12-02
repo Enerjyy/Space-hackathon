@@ -33,6 +33,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+MODEL="${MODEL:-${LLM_MODEL:-qwen2.5:7b-instruct}}"
+BASE_URL="${BASE_URL:-http://localhost:90}"
+MOCK_BANK_URL="${MOCK_BANK_URL:-http://localhost:8100}"
+
 usage() {
   sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'
 }

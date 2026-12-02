@@ -19,17 +19,19 @@ import java.time.Instant;
 public class ConfirmationSweepJob {
 
     private final PaymentRepository payments;
+    private final DocumentRepository documents;
     private final ConfirmationProperties properties;
 
     /**
      * Интервал свипирования конфигурируется отдельно от TTL
      * (payment.confirmation.sweep-interval, по умолчанию 10 с).
-     * @return число закранных подтверждений
+     * @return число закранных подтверждений (платежи + документы)
      */
     @Scheduled(fixedDelayString = "${payment.confirmation.sweep-interval:PT10S}")
     public int sweepExpiredConfirmations() {
         Instant cutoff = Instant.now().minus(properties.getTtl());
         int swept = payments.sweepSilentTimeouts(cutoff);
+        swept += documents.sweepSilentTimeouts(cutoff);
         if (swept > 0) {
             log.info("TTL-джоба: закрыто повисших подтверждений: {}", swept);
         }
