@@ -36,6 +36,9 @@ public class MockBankProperties {
     /** Путь к contracts/ (пусто = авто-поиск). */
     private String contractsPath = "";
 
+    /** Путь к bank-api/ (fixtures + generated); пусто = авто-поиск. */
+    private String bankApiPath = "";
+
     public static class Latency {
         private long minMs = 0;
         private long maxMs = 0;
@@ -70,6 +73,9 @@ public class MockBankProperties {
 
     public String getContractsPath() { return contractsPath; }
     public void setContractsPath(String contractsPath) { this.contractsPath = contractsPath; }
+
+    public String getBankApiPath() { return bankApiPath; }
+    public void setBankApiPath(String bankApiPath) { this.bankApiPath = bankApiPath; }
 
     /** Эффективный режим операции: per-operation переопределяет глобальный. */
     public Mode modeFor(String operationKey) {

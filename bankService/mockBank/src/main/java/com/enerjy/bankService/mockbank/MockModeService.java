@@ -31,6 +31,13 @@ public class MockModeService {
             case "payments.draft-confirm" -> "draft-confirm";
             case "payments.draft-cancel" -> "draft-cancel";
             case "forecast.get" -> "forecast";
+            case "bankapi.clients.get" -> "client-get";
+            case "bankapi.counterparties.list" -> "counterparties";
+            case "bankapi.balance.get" -> "balance";
+            case "bankapi.documents.list" -> "documents";
+            case "bankapi.documents.create" -> "document-create";
+            case "bankapi.documents.patch" -> "document-patch";
+            case "bankapi.documents.sign" -> "document-sign";
             default -> operation;
         };
     }

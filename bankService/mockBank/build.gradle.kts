@@ -5,6 +5,12 @@ plugins {
 	id("org.springframework.boot")
 }
 
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
 dependencies {
 	implementation(project(":shared"))
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
