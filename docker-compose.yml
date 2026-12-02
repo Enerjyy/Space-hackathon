@@ -45,6 +45,8 @@ services:
       # Локальная LLM (ADR-1/ADR-10): внутреннее имя сервиса, порт наружу не публикуется
       LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434}
       LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b-instruct}
+      # Веб-канал /api/chat прогоняет свободный текст через оркестратора агента.
+      CHAT_AGENT_ENGINE_ENABLED: "true"
       # Контракты лежат в корне репо (вне контекста сборки bankService/) — монтируем RO.
       MOCK_CONTRACTS_PATH: /app/contracts
     volumes:
@@ -73,8 +75,11 @@ services:
       MOCKBANK_MODE: ${MOCKBANK_MODE:-happy}
       MOCKBANK_FLAKY_FAILURES: ${MOCKBANK_FLAKY_FAILURES:-1}
       MOCKBANK_CONTRACTS_PATH: /app/contracts
+      # Данные нового API банка (архив + ×10): маунтим bank-api из корня репо.
+      MOCKBANK_BANK_API_PATH: /app/bank-api
     volumes:
       - ./contracts:/app/contracts:ro
+      - ./bank-api:/app/bank-api:ro
     ports:
       - "127.0.0.1:8100:8100"
     depends_on:

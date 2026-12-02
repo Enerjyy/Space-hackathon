@@ -2,14 +2,13 @@ package com.enerjy.bankService.chat.service;
 
 import com.enerjy.bankService.chat.dto.MessageDto;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.UUID;
 
 @Component
-@Primary
+@jakarta.annotation.Priority(1)
 public class MockAssistantEngine implements AssistantEngine {
     private final String allowedLinkHosts;
 
