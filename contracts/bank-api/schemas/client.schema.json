@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bank API client (GET /api/v1/clients/{id})",
+  "type": "object",
+  "required": ["id", "name", "branch", "unp", "type", "lawAddress", "accounts"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "branch": {
+      "type": "object",
+      "required": ["id", "bic", "nameBic"],
+      "properties": {
+        "id": { "type": "integer" },
+        "bic": { "type": ["string", "null"], "pattern": "^[A-Z0-9]{8,11}$" },
+        "nameBic": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "unp": { "type": "string", "pattern": "^[0-9]{9}$" },
+    "type": {
+      "type": "object",
+      "required": ["id", "nameShort", "description"],
+      "properties": {
+        "id": { "type": ["integer", "null"] },
+        "nameShort": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "lawAddress": {
+      "type": "object",
+      "required": ["address", "country"],
+      "properties": {
+        "address": { "type": "string" },
+        "country": { "type": "string" },
+        "region": { "type": ["string", "null"] },
+        "zip": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "contacts": {
+      "type": "object",
+      "properties": {
+        "chiefName": { "type": ["string", "null"] },
+        "chiefPhone": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "accounts": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^BY[0-9A-Z]{26}$" }
+    }
+  },
+  "additionalProperties": false
+}

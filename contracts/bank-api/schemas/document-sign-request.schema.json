@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "POST /api/v1/clients/{id}/documents/{documentId}/sign request",
+  "type": "object",
+  "required": ["signerId", "signType", "signature"],
+  "properties": {
+    "signerId": { "type": "integer" },
+    "postClientSignerId": { "type": "integer" },
+    "signType": { "enum": ["GOS_ECP", "OTP_SMS"] },
+    "signature": { "type": "string", "minLength": 1 },
+    "certificateSerial": { "type": "string" }
+  },
+  "additionalProperties": false
+}

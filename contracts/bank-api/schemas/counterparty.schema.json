@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bank API counterparty (GET /api/v1/clients/{id}/counterparties item)",
+  "type": "object",
+  "required": ["counterparty_id", "name", "unp", "account", "bank", "bic"],
+  "properties": {
+    "counterparty_id": { "type": "string", "pattern": "^CP-[0-9]{3,4}$" },
+    "name": { "type": "string", "minLength": 1 },
+    "unp": { "type": "string", "pattern": "^[0-9]{9}$" },
+    "account": { "type": "string", "pattern": "^BY[0-9A-Z]{26}$" },
+    "bank": { "type": "string", "minLength": 1 },
+    "bic": { "type": "string", "pattern": "^[A-Z0-9]{8,11}$" }
+  },
+  "additionalProperties": false
+}

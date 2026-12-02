@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bank-api/generated/documents.json",
+  "type": "object",
+  "required": ["documentsByClient"],
+  "properties": {
+    "documentsByClient": {
+      "type": "object",
+      "patternProperties": {
+        "^[0-9]+$": {
+          "type": "array",
+          "items": { "$ref": "document.schema.json" }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

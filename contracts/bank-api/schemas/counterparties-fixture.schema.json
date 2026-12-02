@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "counterparties.json fixture wrapper (links + verbatim list)",
+  "type": "object",
+  "required": ["links", "counterparties"],
+  "properties": {
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["clientId", "counterpartyId"],
+        "properties": {
+          "clientId": { "type": "integer" },
+          "counterpartyId": { "type": "string", "pattern": "^CP-[0-9]{3,4}$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "counterparties": {
+      "type": "array",
+      "items": { "$ref": "counterparty.schema.json" }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "POST /api/v1/clients/{id}/documents response (201 Created)",
+  "type": "object",
+  "required": ["id"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 }
+  },
+  "additionalProperties": false
+}

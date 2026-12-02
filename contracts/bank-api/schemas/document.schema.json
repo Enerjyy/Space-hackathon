@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bank API document (PAYDOCBY)",
+  "type": "object",
+  "required": ["id", "docType", "attributes", "status", "customerCreatorId", "serviceType", "isFavorite"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "docType": { "const": "PAYDOCBY" },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["enumName", "value"],
+        "properties": {
+          "enumName": { "type": "string", "minLength": 1 },
+          "value": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "integer" },
+        "name": { "type": "string", "minLength": 1 },
+        "businessDescription": { "type": ["string", "null"] },
+        "iconName": { "type": ["string", "null"] },
+        "statusColor": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "customerCreatorId": { "type": "integer" },
+    "postClientCreatorId": { "type": ["integer", "null"] },
+    "serviceType": { "enum": ["MOBILE_CLIENT", "INTERNET_CLIENT"] },
+    "isFavorite": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "clients.json fixture wrapper",
+  "type": "object",
+  "required": ["clients"],
+  "properties": {
+    "clients": {
+      "type": "array",
+      "items": { "$ref": "client.schema.json" }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "POST /api/v1/clients/{id}/documents request",
+  "type": "object",
+  "required": ["docType", "serviceType", "customerCreatorId"],
+  "properties": {
+    "docType": { "const": "PAYDOCBY" },
+    "serviceType": { "enum": ["MOBILE_CLIENT", "INTERNET_CLIENT"] },
+    "customerCreatorId": { "type": "integer" }
+  },
+  "additionalProperties": false
+}

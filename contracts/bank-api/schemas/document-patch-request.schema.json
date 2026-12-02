@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PATCH /api/v1/clients/{id}/documents/{documentId} request",
+  "type": "object",
+  "required": ["attributes"],
+  "properties": {
+    "isFavorite": { "type": "boolean" },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["enumName", "value"],
+        "properties": {
+          "enumName": {
+            "enum": [
+              "PAYMENT_TYPE",
+              "PAYMENT_URGENCY",
+              "CHARGES_TYPE",
+              "COMMON_COLUMNS_DOC_DATE",
+              "COMMON_COLUMNS_DOC_NUMBER",
+              "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+              "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+              "COMMON_COLUMNS_AMOUNT",
+              "PAYMENT_PURPOSE",
+              "COMMON_COLUMNS_CONTRAGENT",
+              "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+              "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+              "CONTRAGENT_BANK_NAME",
+              "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+              "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE"
+            ]
+          },
+          "value": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
