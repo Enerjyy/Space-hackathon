@@ -5,7 +5,7 @@
 > решения уже приняты (и почему), что сделано, что делать дальше и как себя проверять.
 > Обновляй статусы волн по мере работы: `[ ]` → `[~]` в работе → `[x]` готово.
 >
-> Последнее обновление: 2026-12-01.
+> Последнее обновление: 2026-12-02.
 
 ---
 
@@ -591,6 +591,21 @@ Stage 0 (отмена маскирования, ADR-11), Stage 1 (точный �
   (5: перефраз→hit без LLM, смена контрагента→miss, неизвестный контрагент→miss, идемпотентность),
   `NluCacheStage3DbTest` (5: REUSE по перефразе, UNSURE→полный разбор, недоступность валидатора→fallback,
   промпт без исполнения, REUSE с плохим индексом→UNSURE). Полный прогон: 70 тестов, 0 падений, 1 скип.
+
+### Wave 7 — DATASET-таски (API архива + данные ×10) `[x]` — **см. `docs/DATASET_CHECKLIST.md`, `docs/DATASET_REPORT.md`**
+
+- [x] Fixtures docx дословно (`bank-api/fixtures/`), 15 JSON Schema
+      (`contracts/bank-api/schemas/`), генератор ×10 (seed `0xBA2C2026L`,
+      `bank-api/generated/`), эндпоинты архива в `mockBank`, `BankApiPort` +
+      оркестратор-интенты (`bank/api/`), ADR-12…ADR-16 — все Этапы 1–5 закрыты
+      (см. пометки в чек-листе).
+- [x] Итоговый прогон 2026-12-02 (`./gradlew test --rerun-tasks`): shared 1048,
+      mockBank 32, bankService 124 — **1204 теста, 0 падений, 1 скип**
+      (`BankServiceApplicationTests` — без Docker). Данные: 80 клиентов,
+      150 контрагентов, 102 баланса, 300 документов (статусы 17000/17020/17040/17041).
+- [x] Ограничение среды: Docker/smoke нет → компенсация батареей
+      `DocumentFlowDbTest` на embedded PostgreSQL. Подробности, карта
+      «старое → новое», фиксы и допущения — `docs/DATASET_REPORT.md`.
 
 ### Wave 6 — Отдельный мок-банк (HTTP-сервис) `[x]` — **готовы; см. `docs/MOCK_BANK_PLAN.md`**
 - `:shared` (общий DTO/Envelope/ContractValidator/SyntheticDataGenerator/Contracts),
