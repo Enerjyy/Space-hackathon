@@ -64,7 +64,7 @@ public class KeyboardService {
         
         if (buttonId != null) {
             // Exact button match
-            Optional<KeyboardButtonDto> btn = keyboard.stream()
+            Optional<MessageDto.KeyboardButtonDto> btn = keyboard.stream()
                     .flatMap(List::stream)
                     .filter(b -> buttonId.equals(b.id()) && "reply".equals(b.kind()))
                     .findFirst();
@@ -76,7 +76,7 @@ public class KeyboardService {
             }
         } else {
             // Find last reply button with this label
-            Optional<KeyboardButtonDto> btn = keyboard.stream()
+            Optional<MessageDto.KeyboardButtonDto> btn = keyboard.stream()
                     .flatMap(List::stream)
                     .filter(b -> "reply".equals(b.kind()) && label.equals(b.label()))
                     .reduce((first, second) -> second); // Get last one

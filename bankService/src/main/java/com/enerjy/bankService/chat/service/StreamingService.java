@@ -1,5 +1,6 @@
 package com.enerjy.bankService.chat.service;
 
+import com.enerjy.bankService.chat.config.ChatProperties;
 import com.enerjy.bankService.chat.domain.ChatMessage;
 import com.enerjy.bankService.chat.domain.Conversation;
 import com.enerjy.bankService.chat.domain.MessageStatus;
@@ -19,6 +20,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Service
 @RequiredArgsConstructor
@@ -46,7 +48,8 @@ public class StreamingService {
 
     private SseEmitter streamInternalCommon(Conversation conversation, ChatMessage userMessage, String userId,
                                              String callbackPayload, UUID messageId, String buttonId) {
-        SseEmitter emitter = new SseEmitter(chatProperties.getStreamTimeoutMs());
+        SseEmitter emitter = new SseEmitter((long) chatProperties.getStreamTimeoutMs());
+        AtomicBoolean completed = new AtomicBoolean(false);
         
         // Create assistant message placeholder
         ChatMessage assistantMessage = ChatMessage.builder()
@@ -56,13 +59,14 @@ public class StreamingService {
                 .createdAt(Instant.now())
                 .build();
         assistantMessage = messageRepository.save(assistantMessage);
+        final ChatMessage assistantMessageRef = assistantMessage;
         
         // Update conversation timestamp
         conversation.setUpdatedAt(Instant.now());
         
         CompletableFuture.runAsync(() -> {
             try {
-                streamInternal(emitter, conversation, userMessage, assistantMessage, userId, callbackPayload, messageId, buttonId);
+                streamInternal(emitter, completed, conversation, userMessage, assistantMessageRef, userId, callbackPayload, messageId, buttonId);
             } catch (Exception e) {
                 log.error("Stream error for conversation {}", conversation.getId(), e);
                 try {
@@ -75,21 +79,26 @@ public class StreamingService {
             }
         }, streamExecutor);
         
-        emitter.onCompletion(() -> log.debug("SSE completed for conversation {}", conversation.getId()));
+        emitter.onCompletion(() -> {
+            completed.set(true);
+            log.debug("SSE completed for conversation {}", conversation.getId());
+        });
         emitter.onTimeout(() -> {
+            completed.set(true);
             log.warn("SSE timeout for conversation {}", conversation.getId());
-            handleTimeout(assistantMessage);
+            handleTimeout(assistantMessageRef);
             emitter.complete();
         });
         emitter.onError((ex) -> {
+            completed.set(true);
             log.warn("SSE error for conversation {}: {}", conversation.getId(), ex.getMessage());
-            handleClientDisconnect(assistantMessage);
+            handleClientDisconnect(assistantMessageRef);
         });
         
         return emitter;
     }
 
-    private void streamInternal(SseEmitter emitter, Conversation conversation, 
+    private void streamInternal(SseEmitter emitter, AtomicBoolean completed, Conversation conversation,
                                 ChatMessage userMessage, ChatMessage assistantMessage, String userId,
                                 String callbackPayload, UUID messageId, String buttonId) throws IOException {
         // Send start event
@@ -122,7 +131,7 @@ public class StreamingService {
         StringBuilder accumulatedText = new StringBuilder();
         
         for (int i = 0; i < words.length; i++) {
-            if (emitter.isComplete()) return; // Client disconnected
+            if (completed.get()) return; // Client disconnected
             
             accumulatedText.append(words[i]);
             if (i < words.length - 1) {

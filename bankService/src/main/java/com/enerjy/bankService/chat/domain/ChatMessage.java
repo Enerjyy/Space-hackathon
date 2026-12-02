@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "chat_message")
+@Table(name = "web_chat_message")
 @Getter
 @Setter
 @NoArgsConstructor
