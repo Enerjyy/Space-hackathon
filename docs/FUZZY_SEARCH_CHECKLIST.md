@@ -146,20 +146,69 @@ Flyway + `ddl-auto=validate` (ADR-4), wrapper Gradle 9.8.2, без push.
 
 ## Этап 3 — Модель, оркестратор, кнопки
 
-- [ ] NLU-промпт: слоты `searchQuery` + `searchVariants` (варианты из текста
+- [x] NLU-промпт: слоты `searchQuery` + `searchVariants` (варианты из текста
       пользователя: склонения, аббревиатуры, уточнения; без данных API —
       ADR-16); тест фолбэка без модели (нет вариантов → один прямой LIKE)
-- [ ] Оркестратор: интент `FIND_ANYTHING` — варианты → поиск (по каждому
+      *(как сделано: промпт дополнен интентом `FIND_ANYTHING` и слотами
+      `searchQuery`/`searchVariants` — массив 2–5 строк, каждый вариант строится
+      только из слов сообщения, без справочников/БД/API (ADR-16), пример в
+      промпте; `NluExtractor` — `FIND_ANYTHING` в KNOWN_INTENTS, массив из
+      вывода модели склеивается в один строковый слот `\n`-join (так он едет
+      и через кэш); фолбэк — в оркестраторе: нет слотов → один прямой поиск по
+      `searchQuery`/сырому тексту, ровно 1 вызов поиска (тест
+      `fallbackWithoutModelMakesSingleDirectSearchOnRawText`); разбор массива —
+      тест `nluJoinsVariantArrayIntoSingleSlotAndAcceptsFindAnything`)*
+- [x] Оркестратор: интент `FIND_ANYTHING` — варианты → поиск (по каждому
       варианту ILIKE, дедупликация) → 1 совпадение: ответ с FactSource;
       2+: список + клавиатура кнопок + `pending_step search.pick`;
       0: честное «не нашёл» + подсказки
-- [ ] Выбор из кнопок: reply-кнопка (текст = label) и callback — оба пути
+      *(как сделано: `AgentOrchestrator.onFindAnything` — варианты = searchQuery
+      + searchVariants (дедупликация вариантов без учёта регистра), по каждому
+      `UniversalSearchService.search` (банк+локально, Этап 2) c честным ретраем
+      5xx (1 повтор); мерж дедуплицирует по (source, entityType, id);
+      1 совпадение → `describeHit` сразу (документ → статус, контрагент →
+      реквизиты, платёж/драфт → статус; только поля находки, ничего не
+      додумываем); 2–8 → нумерованный список + кнопки + `search.pick:<batchId>`
+      + `AWAITING_CLARIFICATION`; >8 → 8 кнопок + «…и ещё N — уточните запрос»
+      (тест `moreThanEightMatchesShowEightButtonsAndOverflowNote`); 0 → «ничего
+      не нашлось… это честный пустой ответ» + подсказки; сбой банка без
+      локальных находок → честный отказ)*
+- [x] Выбор из кнопок: reply-кнопка (текст = label) и callback — оба пути
       возвращают пользователя в сценарий с выбранной сущностью (документ →
       статус, контрагент → реквизиты, платёж → статус драфта); TTL выбора —
       обычный
-- [ ] Каждая находка и выбор в `trace_evidence` (API_FACT/USER_INPUT/
+      *(как сделано: новый тип результата `AgentReply{текст + кнопки}` — мост
+      «оркестратор → клавиатура», каналы рендерят сами (ADR-5): web — кнопки в
+      `chat_message.keyboard_json` (callback payload
+      `search.pick:<batchId>:<seq>`, мост в `AgentAssistantEngine`), Telegram —
+      reply-keyboard через `MessageSender.send(chatId, text, labels)`
+      (label = текст, `TelegramChatChannel`); reply-путь — детерминированный
+      bypass в `handleTextReply` (`resolvePendingPick`: номер из списка или
+      fold-равенство label — без модели), callback-путь —
+      `AgentOrchestrator.handlePickCallback` из `/messages/callback`;
+      совпадения пакета хранятся в новой таблице `search_offer` (V6, поля
+      находки — JSONB, чтобы ответ после выбора был полным); выбор возвращает
+      `describeHit` выбранной сущности; TTL — `ConfirmationSweepJob`
+      (`sweepExpiredPicks` в `SearchOfferRepository`, тот же TTL, что у
+      подтверждений) + при истёкшем выборе честное сообщение и сброс сессии
+      (тесты `expiredPickResetsSessionWithHonestMessage`,
+      `sweepJobClosesExpiredPicks`); сценарий после выбора — тесты
+      `pickByReplyLabelResumesScenarioWithChosenEntity`,
+      `pickByNumberAndByCallbackPayloadBothWork`)*
+- [x] Каждая находка и выбор в `trace_evidence` (API_FACT/USER_INPUT/
       LLM_INFERENCE с origin); проверка взаимодействия с кэшем NLU
       (варианты едут вместе с кэшированным IntentRequest)
+      *(как сделано: варианты — `slot.searchVariants` LLM_INFERENCE origin
+      llm:nlu (при кэш-hit — origin cache:<level>), `searchQuery` — USER_INPUT
+      (дословно из текста, ADR-16); каждая находка — `search.hit` API_FACT c
+      origin `api_call:bankapi.search.universal:<id>` (банк) или
+      `local:<type>:<id>` (локальные черновики) — тест
+      `hitEvidenceCarriesHonestOriginsForBankAndLocalSources`; выбор —
+      `search.picked` USER_INPUT origin message:<id>; кэш NLU: слоты едут в
+      `nlu_cache_user` вместе с IntentRequest (тест
+      `variantsRideWithCachedIntentRequestAndTextChangedMisses`),
+      `NluCache.validateSlots` дополнительно требует presence `searchQuery`
+      в новом тексте — смена запроса → детерминированный miss, как в Stage 2)*
 
 ## Этап 4 — Проверка и фиксация
 

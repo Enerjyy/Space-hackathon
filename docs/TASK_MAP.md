@@ -102,6 +102,63 @@ ILIKE-запросы — `BankApiRepository.searchDocuments/Counterparties/Clien
 `agent/search/UniversalSearchServiceDbTest` (embedded PG, fake: все типы сущностей,
 локальные черновики с пометкой LOCAL, мерж, дедупликация счета, лимит, сбой банка).
 
+### ADR-17 — детали реализации Этапа 3 (2026-12-02)
+
+**NLU (тот же один вызов).** Промпт `nlu-system.md` дополнен интентом
+`FIND_ANYTHING` и слотами `searchQuery` + `searchVariants` (массив 2–5 строк —
+«как ещё может называться»; строится только из слов сообщения — ADR-16, пример
+в промпте). `NluExtractor`: `FIND_ANYTHING` в `KNOWN_INTENTS`; массив из вывода
+модели склеивается в один строковый слот через `\n` — так варианты едут и через
+кэш NLU (`nlu_cache_user.slots` — плоская карта строк).
+
+**Оркестратор.** `AgentOrchestrator.onFindAnything`: варианты = `searchQuery` +
+`searchVariants` (дедупликация без учёта регистра; без модели/без вариантов —
+фолбэк: один прямой поиск по `searchQuery`/сырому тексту, ровно 1 вызов).
+Поиск — `UniversalSearchService` (банк + локальные черновики, Этап 2), на 5xx —
+1 честный повтор; совпадения мержатся дедупликацией по (source, entityType, id).
+Выдача: 1 → `describeHit` сразу (документ → статус, контрагент → реквизиты,
+платёж/драфт → статус; только поля находки); 2–8 → нумерованный список +
+кнопки + `pending_step = search.pick:<batchId>` + `AWAITING_CLARIFICATION`;
+>8 → 8 кнопок + «…и ещё N — уточните запрос» (PICK_BUTTON_LIMIT = 8); 0 →
+честное «не нашёл» + подсказки; ошибка банка без локальных находок → честный
+отказ.
+
+**Мост клавиатуры и выбор.** Новый тип результата `AgentReply{текст + кнопки}`
+(`Button{id,label,payload}`): `handle/handleText` сохранены (строковые), новые
+`handleReply/handleTextReply` — структурированные. Каналы рендерят сами (ADR-5):
+web — кнопки в `chat_message.keyboard_json` (callback payload
+`search.pick:<batchId>:<seq>`, мост в `AgentAssistantEngine`, включая
+`/messages/callback` → `handlePickCallback`); Telegram — reply-keyboard через
+новую перегрузку `MessageSender.send(chatId, text, labels)` (label = текст
+кнопки; каналы без клавиатур наследуют игнор). Reply-путь — детерминированный
+bypass `resolvePendingPick` в `handleTextReply`: номер из списка или fold-равенство
+label — без модели; мимо вариантов — обычный NLU.
+
+**Хранение пакета и TTL.** Таблица `search_offer` (V6: batch_id, session_id,
+seq, entity_type, entity_id, source, title, fields JSONB, created_at; UNIQUE
+(batch_id, seq)) — поля находки хранятся, чтобы ответ после выбора был полным.
+Выбор → `describeHit` выбранной сущности + сброс ожидания. TTL выбора — тот же
+`payment.confirmation.ttl`: `ConfirmationSweepJob.sweepExpiredConfirmations`
+вызывает `SearchOfferRepository.sweepExpiredPicks` (сброс сессий с истёкшим
+`search.pick`); при попытке выбора истёкшего пакета — честное сообщение и
+сброс сессии.
+
+**Трейс.** Варианты — `slot.searchVariants` LLM_INFERENCE (origin llm:nlu /
+cache:<level>), `searchQuery` и фолбэк-текст — USER_INPUT; находки —
+`search.hit` API_FACT c origin `api_call:bankapi.search.universal:<id>` (банк)
+или `local:<type>:<id>` (локальные), предложение — `search.offered`; выбор —
+`search.picked` USER_INPUT (message origin).
+
+**Кэш NLU.** `FIND_ANYTHING` со слотами пишется в кэш пользователя по обычному
+правилу §4; `NluCache.validateSlots` дополнительно требует presence `searchQuery`
+кандидата в новом тексте (без сверки с user_entities — поисковое слово не
+сущность): смена запроса → детерминированный miss, варианты не переиспользуются.
+
+**Совместимость.** Старые интенты/порты/эндпоинты не тронуты; старые конструкторы
+оркестратора и `ConfirmationSweepJob` в тестах оставлены (новые параметры —
+с перегрузками); `Intent.FIND_ANYTHING` добавлен в enum (switch в dispatch
+исчерпывающий — компилятор требует обработчик).
+
 ### ADR-12+ — детали реализации (2026-12-02)
 
 **Границы нового слоя.** Данные архива лежат в `bank-api/fixtures/` (дословно из docx) и
