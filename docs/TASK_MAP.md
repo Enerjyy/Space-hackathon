@@ -159,6 +159,47 @@ cache:<level>), `searchQuery` и фолбэк-текст — USER_INPUT; нах�
 с перегрузками); `Intent.FIND_ANYTHING` добавлен в enum (switch в dispatch
 исчерпывающий — компилятор требует обработчик).
 
+### ADR-17 — детали реализации Этапа 4 (2026-12-02)
+
+**E2E-тесты (`FindAnythingE2eTest`, embedded PG, faked LlmClient).** Полный
+сценарий «найди платёж белтрансу»: 1 constrained-JSON вызов NLU → варианты
+(«белтрансу/белтранс/белтрансгаз») → оба сидированных черновика найдены →
+2 нумерованные кнопки → выбор reply-кнопкой (label = название находки) → ответ
+по сущности со статусом; FactSource-разметка проверяется по `trace_evidence`
+(`search.hit` API_FACT, `search.picked` USER_INPUT, `slot.searchVariants`
+LLM_INFERENCE, `slot.searchQuery` USER_INPUT). Ретраи: 500 на первом вызове →
+успех на повторе (ровно 2 вызова поиска); 500 оба раза → честный отказ «не
+ответил… даже после повторной попытки» ровно после 2 вызовов. Нюанс: отказ
+возможен только при нуле локальных находок — черновики отвечают и при сбое
+банка (это поведение Этапа 2, не баг). Выбор документа из кнопок (label = номер
+документа из полей находки) → статус из полей; последующий интент
+`DOCUMENT_STATUS` по номеру работает через API. Сценарии «одно совпадение
+сразу», «ноль — честно», TTL молчания и sweep — в `FindAnythingDbTest`.
+
+**Инварианты (`ModelBoundaryTest`, структурный тест по исходникам).**
+(1) Модель не ищет в БД и не вызывает API (инвариант 2): файлы `agent/nlu/*` и
+`agent/llm/*` не содержат ссылок на `BankApiPort`/`BankPort`/
+`UniversalSearchService`/`LocalSearchService`/`JdbcTemplate`/`BankApiDataset`;
+прямой HTTP (`java.net.http`/`HttpClient`/`RestTemplate`/`WebClient`) — только
+в `agent/llm` (модель), `bank` (адаптеры) и `chat/telegram` (Bot API канала);
+Ollama-эндпоинт (порт 11434) — только в `agent/llm`; вызовы
+`UniversalSearchService`/`OP_UNIVERSAL_SEARCH` — только оркестратор,
+поисковый слой и `bank/api`. (2) Данные API не в промптах (ADR-16/ADR-11):
+ни один УНП/IBAN из `bank-api/generated` не встречается в `prompts/*.md`,
+`PromptTemplates` и `NluExtractor` (значения извлекаются из generated-JSON
+регэкспами — тест упадёт при утечке любых реквизитов). (3) Подписание только
+после GRANTED (инвариант 1) — прежние тесты (`DocumentFlowDbTest`,
+`PaymentFlowDbTest`, CHECK в БД V2/V6) зелёные.
+
+**Регрессия 2026-12-02 (`./gradlew test`).** 1257 тестов, 0 падений, 1 скип
+(`BankServiceApplicationTests` — требует живую БД/Docker, skip по
+enabled-условию; компенсация — DB-тесты на embedded PG). Старые интенты не
+сломаны. Классификация падений по `docs/VERIFY_PROMPT.md`: на этапе доводки
+новых тестов падения были багами самих тестов (TraceService не делился
+экземпляром между фейком банка и оркестратором → 0 записей в `trace_api_call`;
+label документа-находки = номер документа, а не id; «честный отказ» требовал
+запроса без локальных находок) — исправлены тесты, код продукта не менялся.
+
 ### ADR-12+ — детали реализации (2026-12-02)
 
 **Границы нового слоя.** Данные архива лежат в `bank-api/fixtures/` (дословно из docx) и
@@ -718,6 +759,16 @@ Stage 0 (отмена маскирования, ADR-11), Stage 1 (точный �
 - Тесты: `MockBankApiTest` (8), `MockBankPersistenceTest` (3), `HttpClientBankAdapterTest` (4);
   существующие 70 тестов bankService зелёные. Полный прогон: bankService 75, mockBank 11, 0 падений.
 
+### Wave 8 — Нечёткий поиск (ADR-17) `[x]` — **см. `docs/FUZZY_SEARCH_CHECKLIST.md`**
+- [x] Этапы 1–4 закрыты: ADR-17 + контракты поиска; ILIKE-слой (мок-банк +
+      локальные черновики + мерж); NLU-слоты `searchQuery`/`searchVariants`,
+      оркестратор `FIND_ANYTHING`, мост клавиатуры, выбор из кнопок, TTL;
+      E2E + инвариантные тесты (`FindAnythingDbTest`, `FindAnythingE2eTest`,
+      `ModelBoundaryTest`, `MockBankUniversalSearchTest`,
+      `UniversalSearchServiceDbTest`).
+- [x] Итоговый прогон 2026-12-02 (`./gradlew test`): 1257 тестов, 0 падений,
+      1 скип (`BankServiceApplicationTests` — среда без живой БД/Docker).
+
 ---
 
 ## 8. Открытые вопросы (решить по ходу)
@@ -756,6 +807,11 @@ Stage 0 (отмена маскирования, ADR-11), Stage 1 (точный �
       кладутся в транскрипт чата (`GET /api/chat/messages?chatId=...`). Это НЕ эхо:
       веб и Telegram идут одним путём, различаясь только `channel`-ключом сессии
       (`ChatChannel.name()`); `AgentMessageHandler` берёт имя канала из отправителя.
+- [x] Нечёткий поиск (Wave 8): что отвечает агент при сбое банка, если локальные
+      черновики найдены? — **Решено в ADR-17 (Этап 2/4):** ошибка банка не глушит
+      локальные находки — пользователь получает найденные черновики; честный
+      отказ «банк не ответил» — только если локальных находок нет. Зафиксировано
+      тестом `FindAnythingE2eTest.mock500BothAttemptsRetryThenHonestRefusal`.
 
 ---
 
